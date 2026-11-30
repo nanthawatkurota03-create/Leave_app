@@ -141,6 +141,35 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
 .sheet .actions .danger{margin-right:auto;padding-left:4px}
 
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:20;width:max-content;max-width:90vw;text-align:center;font-size:13px}
+.dash{padding:4px 16px 28px;max-width:760px;width:100%;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px}
+.kpi{background:var(--soft);border-radius:14px;padding:10px 12px;min-width:0}
+.kpi b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi span{font-size:12px;color:var(--muted)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:inherit;fill:var(--ink);font-size:12px}
+.chart text.mut{fill:var(--muted);font-size:11px}
+.chart text.sm{font-size:10px}
+.chart text.red{fill:var(--sunday)}
+.chart line{stroke:var(--line);stroke-width:1}
+.block h2 small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.legendRow{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legendRow i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hint{margin:10px 0 0!important;font-size:12.5px!important}
+.donutWrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.donutWrap svg{width:180px;flex:none}
+.shiftList{display:flex;flex-direction:column;gap:12px;min-width:200px;flex:1}
+.shiftList div{display:flex;flex-direction:column;gap:1px}
+.shiftList b{font-size:15px;font-weight:600}
+.shiftList small{color:var(--muted);font-size:12px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:8px;background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:1px}
+.pill.top{background:var(--ink);color:#fff}
+.pred{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pred:last-child{border-bottom:0}
+.pred .when{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pred small{color:var(--muted);font-size:12px;line-height:1.4}
+.pred .r{text-align:right}
+.predHead{margin:14px 0 2px;font-size:13px;font-weight:600}
 @media (max-width:520px){
   :root{--nameW:112px}
   .name{padding-left:16px;padding-right:6px;font-size:14px}
@@ -189,6 +218,17 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
     <div class="scroll" id="summaryWrap"></div>
   </section>
 
+  <section class="view" id="v-dash">
+    <div class="toolbar">
+      <select id="dperiod" aria-label="ช่วงเวลาของแดชบอร์ด">
+        <option value="month">รายเดือน</option>
+        <option value="year">ทั้งปี</option>
+        <option value="all">ทุกช่วงเวลา</option>
+      </select>
+    </div>
+    <div class="scroll" id="dashWrap"></div>
+  </section>
+
   <section class="view" id="v-emp">
     <div class="scroll"><div class="pad">
       <form class="block" id="addForm">
@@ -196,6 +236,7 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
         <div class="row">
           <input type="text" id="newCode" placeholder="รหัส (ไม่บังคับ)" aria-label="รหัสพนักงาน" style="width:116px">
           <input type="text" id="newName" placeholder="ชื่อ-นามสกุล" aria-label="ชื่อ-นามสกุล" style="flex:1;min-width:140px" required>
+          <select id="newShift" aria-label="กะ"><option value="">ไม่ระบุกะ</option><option value="A">กะ A</option><option value="B">กะ B</option></select>
           <button class="primary" type="submit">เพิ่ม</button>
         </div>
       </form>
@@ -254,6 +295,7 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
 <nav>
   <button data-view="record" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>บันทึก</button>
   <button data-view="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>สรุป</button>
+  <button data-view="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9"/><path d="M20.5 15.5A9 9 0 1 1 8.5 3.5"/></svg>แดชบอร์ด</button>
   <button data-view="emp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6 8-6s8 2 8 6"/></svg>พนักงาน</button>
   <button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>ตั้งค่า</button>
 </nav>
@@ -324,7 +366,7 @@ function normalize(d){
   for(const e of d.employees){
     if(!e || typeof e.id !== 'string' || typeof e.name !== 'string' || ids.has(e.id)) throw new Error('ข้อมูลพนักงานไม่ถูกต้อง');
     ids.add(e.id);
-    out.employees.push({id:e.id, name:e.name, code:String(e.code || ''), active:e.active !== false, order:Number.isFinite(e.order) ? e.order : out.employees.length});
+    out.employees.push({id:e.id, name:e.name, code:String(e.code || ''), active:e.active !== false, order:Number.isFinite(e.order) ? e.order : out.employees.length, shift:(e.shift === 'A' || e.shift === 'B') ? e.shift : ''});
     const src = Object.prototype.hasOwnProperty.call(d.records, e.id) ? d.records[e.id] : {};
     const rec = {};
     for(const [date,code] of Object.entries(src || {})){
@@ -393,7 +435,8 @@ const now = new Date();
 let curY = now.getFullYear(), curM = now.getMonth();
 let view = 'record';
 const monthPrefix = () => `${curY}-${pad(curM+1)}`;
-const periodPrefix = () => $('period').value === 'year' ? `${curY}-` : monthPrefix();
+const periodOf = () => view === 'dash' ? $('dperiod').value : $('period').value;
+const periodPrefix = () => { const p = periodOf(); return p === 'year' ? `${curY}-` : p === 'all' ? '' : monthPrefix(); };
 
 // พนักงานที่ต้องแสดง = ยังใช้งานอยู่ หรือ มีบันทึกในช่วงที่ดู
 const visibleEmps = prefix => db.employees.filter(e => e.active || Object.keys(db.records[e.id] || {}).some(k => k.startsWith(prefix)));
@@ -409,7 +452,7 @@ function tag(t){ const s = el('span', {className:'tag', textContent:t.code, titl
 function nameCell(e){
   const td = el('td', {className:'name', title:e.name});
   td.append(e.name);
-  const sub = [e.code, e.active ? '' : 'ออกแล้ว'].filter(Boolean).join(' ');
+  const sub = [e.code, e.shift ? 'กะ ' + e.shift : '', e.active ? '' : 'ออกแล้ว'].filter(Boolean).join(' ');
   if(sub) td.append(el('small', {textContent:sub}));
   return td;
 }
@@ -620,6 +663,334 @@ function renderSummary(){
   wrap.append(el('table', {}, el('thead', {}, head), body));
 }
 
+/* ---------- แดชบอร์ด ---------- */
+const MONTHS_S = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const DOW_FULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const CHART_COLORS = {'01':'#2f6fbf','02':'#d9772b','03':'#2e8b4a','04':'#8a9020','05':'#1f9a94','06':'#645ab8','07':'#d4a30f','08':'#d1486a','09':'#a64bb5','10':'#c23f3a','11':'#6b7078','12':'#8fc9a0'};
+const SHIFT_COLORS = {A:'#2f6fbf', B:'#d9772b', '':'#b8bbc2'};
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tagName, attrs, ...kids){
+  const n = document.createElementNS(SVGNS, tagName);
+  for(const [k,v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  n.append(...kids);
+  return n;
+}
+const clip = (s, n) => s.length > n ? s.slice(0, n-1) + '…' : s;
+const fmt1 = n => String(Math.round(n*10)/10);
+const parseIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayDiff = (a, b) => Math.round((b - a) / 864e5);
+const shortDate = d => `${DOW[d.getDay()]}. ${d.getDate()} ${MONTHS_S[d.getMonth()]}`;
+const typeColor = code => CHART_COLORS[code] || '#6b7078';
+
+function card(title, sub, ...kids){
+  const h = el('h2', {}, title);
+  if(sub) h.append(el('small', {textContent:sub}));
+  return el('div', {className:'block'}, h, ...kids);
+}
+function legendRow(items){
+  return el('div', {className:'legendRow'}, ...items.map(([color, text]) => {
+    const i = el('i'); i.style.background = color;
+    return el('span', {}, i, text);
+  }));
+}
+const noData = text => el('div', {className:'empty', style:'padding:28px 12px;white-space:pre-line'}, el('div', {textContent:text}));
+
+function niceStep(max, integer){
+  if(integer) return Math.max(1, Math.ceil(max / 4));
+  const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for(const m of [1, 2, 2.5, 5, 10]) if(m * p >= raw) return m * p;
+  return 10 * p;
+}
+
+// แท่งแนวนอน: items = [{label, value, color, title, text}]
+function hbar(items, {labelW = 124, rowH = 28, labelMax = 16, max} = {}){
+  const W = 640, barX = labelW, barW = W - labelW - 56;
+  const top = max || Math.max(1, ...items.map(i => i.value));
+  const s = svg('svg', {viewBox:`0 0 ${W} ${items.length * rowH + 4}`, class:'chart', role:'img'});
+  items.forEach((it, i) => {
+    const y = i * rowH, w = it.value > 0 ? Math.max(3, it.value / top * barW) : 0;
+    const g = svg('g');
+    g.append(svg('title', {}, it.title || `${it.label}: ${fmt(it.value)}`));
+    g.append(svg('text', {x:0, y:y + rowH/2 + 4}, clip(it.label, labelMax)));
+    if(w){
+      const r = svg('rect', {x:barX, y:y + 5, width:w, height:rowH - 10, rx:4, fill:it.color});
+      if(it.dashed){ r.setAttribute('stroke', '#2e8b4a'); r.setAttribute('stroke-dasharray', '4 3'); r.setAttribute('fill-opacity', '.55'); }
+      g.append(r);
+    }
+    g.append(svg('text', {x:barX + w + 6, y:y + rowH/2 + 4, class:'mut'}, it.text != null ? it.text : fmt(it.value)));
+    s.append(g);
+  });
+  return s;
+}
+
+// แท่งแนวตั้งซ้อนสี: cols = [{label, red, title, segs:[{v,color}]}]
+function columns(cols, {integer = true, height = 200} = {}){
+  const W = 640, H = height, L = 30, R = 4, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const totals = cols.map(c => c.segs.reduce((a, x) => a + x.v, 0));
+  const peak = Math.max(...totals, 0);
+  const st = niceStep(Math.max(peak, integer ? 1 : 0.1), integer);
+  const max = Math.max(st, Math.ceil(peak / st - 1e-9) * st);
+  const s = svg('svg', {viewBox:`0 0 ${W} ${H}`, class:'chart', role:'img'});
+  for(let k = 0; k * st <= max + 1e-9; k++){
+    const v = k * st, y = T + ph - v / max * ph;
+    s.append(svg('line', {x1:L, x2:W - R, y1:y, y2:y}));
+    s.append(svg('text', {x:L - 6, y:y + 4, 'text-anchor':'end', class:'mut sm'}, integer ? String(v) : fmt1(v)));
+  }
+  const bw = pw / cols.length;
+  cols.forEach((c, i) => {
+    const g = svg('g');
+    g.append(svg('title', {}, c.title || ''));
+    let y = T + ph;
+    c.segs.forEach(sg => {
+      if(!(sg.v > 0)) return;
+      const h = sg.v / max * ph; y -= h;
+      g.append(svg('rect', {x:L + i * bw + bw * 0.15, y, width:bw * 0.7, height:h, fill:sg.color}));
+    });
+    g.append(svg('text', {x:L + i * bw + bw / 2, y:H - 8, 'text-anchor':'middle', class:'mut sm' + (c.red ? ' red' : '')}, String(c.label)));
+    s.append(g);
+  });
+  return s;
+}
+
+function dashData(){
+  const prefix = periodPrefix(), ts = types(), tm = typeMap();
+  const rows = visibleEmps(prefix).map(e => {
+    const counts = Object.fromEntries(ts.map(t => [t.code, 0]));
+    let days = 0;
+    for(const [d, c] of Object.entries(db.records[e.id] || {})) if(d.startsWith(prefix)){ counts[c]++; days++; }
+    return {e, counts, days, total:ts.reduce((s, t) => s + counts[t.code] * t.value, 0)};
+  });
+  return {prefix, ts, tm, rows};
+}
+
+/* กราฟรายวัน / รายเดือน */
+function dailyCard(prefix, ts, tm, rows){
+  const p = periodOf(), counted = ts.filter(t => t.value > 0);
+  const cnt = {}, byDate = {};
+  for(const {e} of rows) for(const [d, c] of Object.entries(db.records[e.id] || {})){
+    if(!d.startsWith(prefix) || !(tm[c].value > 0)) continue;
+    const k = p === 'month' ? d : d.slice(0, 7);
+    (cnt[k] = cnt[k] || {})[c] = ((cnt[k] || {})[c] || 0) + 1;
+    byDate[d] = (byDate[d] || 0) + 1;
+  }
+  let keys = [];
+  if(p === 'month'){
+    for(let d = 1; d <= daysIn(curY, curM); d++) keys.push(`${monthPrefix()}-${pad(d)}`);
+  }else if(p === 'year'){
+    for(let m = 1; m <= 12; m++) keys.push(`${curY}-${pad(m)}`);
+  }else{
+    const used = Object.keys(cnt).sort();
+    if(used.length){
+      let [y, m] = used[0].split('-').map(Number);
+      const last = used[used.length - 1];
+      while(`${y}-${pad(m)}` <= last){ keys.push(`${y}-${pad(m)}`); if(++m > 12){ m = 1; y++; } }
+      keys = keys.slice(-36);
+    }
+  }
+  const title = p === 'month' ? 'สถิติการลารายวัน' : 'สถิติการลารายเดือน';
+  const sub = p === 'month' ? 'จำนวนคนที่ลาในแต่ละวัน (ไม่รวมรหัสที่ค่า = 0)' : 'จำนวนวันลารวมในแต่ละเดือน (ไม่รวมรหัสที่ค่า = 0)';
+  if(!keys.length || !Object.keys(cnt).length) return card(title, sub, noData('ยังไม่มีข้อมูลการลาในช่วงนี้'));
+  const cols = keys.map(k => {
+    const c = cnt[k] || {}, total = counted.reduce((s, t) => s + (c[t.code] || 0), 0);
+    let label, name, red = false;
+    if(p === 'month'){ const dt = parseIso(k); label = dt.getDate(); red = dt.getDay() === 0; name = shortDate(dt); }
+    else{ const m = Number(k.slice(5)) - 1; label = MONTHS_S[m]; name = `${MONTHS[m]} ${Number(k.slice(0, 4)) + 543}`; }
+    const detail = counted.filter(t => c[t.code]).map(t => `${t.code} ${t.name} ${c[t.code]}`).join(', ');
+    return {label, red, title:`${name}: ${total}${p === 'month' ? ' คน' : ' วัน'}${detail ? '\n' + detail : ''}`, segs:counted.map(t => ({v:c[t.code] || 0, color:typeColor(t.code)}))};
+  });
+  const usedTypes = counted.filter(t => rows.some(r => r.counts[t.code]));
+  const note = [];
+  const dates = Object.entries(byDate).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if(dates.length) note.push(`วันที่มีคนลาสูงสุด: ${shortDate(parseIso(dates[0][0]))} ${parseIso(dates[0][0]).getFullYear() + 543} (${dates[0][1]} คน)`);
+  const wd = Array(7).fill(0);
+  Object.entries(byDate).forEach(([d, n]) => wd[parseIso(d).getDay()] += n);
+  if(Math.max(...wd) > 0) note.push(`วันในสัปดาห์ที่ลาบ่อยสุด: ${DOW_FULL[wd.indexOf(Math.max(...wd))]}`);
+  return card(title, sub, columns(cols), legendRow(usedTypes.map(t => [typeColor(t.code), `${t.code} ${t.name}`])), el('p', {className:'hint', textContent:note.join(' · ')}));
+}
+
+/* วงกลมกะ A / B */
+function shiftCard(rows){
+  const sub = 'รวมวันลา (ตามยอดรวมในหน้าสรุป) แยกตามกะของพนักงาน';
+  const groups = {A:{total:0, n:0}, B:{total:0, n:0}, '':{total:0, n:0}};
+  rows.forEach(r => { const g = groups[r.e.shift || '']; g.total += r.total; g.n++; });
+  if(!groups.A.n && !groups.B.n) return card('สัดส่วนการลา กะ A / กะ B', sub, noData('ยังไม่ได้กำหนดกะให้พนักงาน\nไปที่แท็บ “พนักงาน” แล้วกดปุ่ม “กะ” ที่ชื่อแต่ละคน'));
+  const list = ['A', 'B', ''].filter(k => groups[k].n).map(k => ({k, ...groups[k], name:k ? `กะ ${k}` : 'ยังไม่ระบุกะ', color:SHIFT_COLORS[k]}));
+  const sum = list.reduce((s, x) => s + x.total, 0);
+  if(!sum) return card('สัดส่วนการลา กะ A / กะ B', sub, noData('ยังไม่มีข้อมูลการลาในช่วงนี้'));
+  const r = 60, C = 2 * Math.PI * r;
+  const s = svg('svg', {viewBox:'0 0 160 160', class:'chart', role:'img'});
+  let off = 0;
+  list.filter(x => x.total > 0).forEach(x => {
+    const len = x.total / sum * C;
+    const c = svg('circle', {cx:80, cy:80, r, fill:'none', stroke:x.color, 'stroke-width':26, 'stroke-dasharray':`${len} ${C - len}`, 'stroke-dashoffset':-off, transform:'rotate(-90 80 80)'});
+    c.append(svg('title', {}, `${x.name}: ${fmt(x.total)} วัน (${Math.round(x.total / sum * 100)}%)`));
+    s.append(c); off += len;
+  });
+  s.append(svg('text', {x:80, y:80, 'text-anchor':'middle', style:'font-size:24px;font-weight:600'}, fmt(sum)));
+  s.append(svg('text', {x:80, y:98, 'text-anchor':'middle', class:'mut'}, 'วันลารวม'));
+  const best = [...list].filter(x => x.k).sort((a, b) => b.total - a.total)[0];
+  const lines = list.map(x => {
+    const b = el('b', {textContent:`${x.name}  ${fmt(x.total)} วัน (${Math.round(x.total / sum * 100)}%)`});
+    if(best && x.k === best.k && list.filter(y => y.k).length > 1 && best.total > list.filter(y => y.k && y.k !== best.k)[0].total) b.append(el('span', {className:'pill top', textContent:'ลามากสุด'}));
+    const d = el('div', {}, b, el('small', {textContent:`${x.n} คน · เฉลี่ย ${fmt1(x.total / x.n)} วัน/คน`}));
+    const dot = el('i'); dot.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:${x.color}`;
+    b.prepend(dot);
+    return d;
+  });
+  return card('สัดส่วนการลา กะ A / กะ B', sub, el('div', {className:'donutWrap'}, s, el('div', {className:'shiftList'}, ...lines)));
+}
+
+function renderDash(){
+  const wrap = $('dashWrap');
+  wrap.textContent = '';
+  if(!db.employees.length){ wrap.append(emptyBox('ยังไม่มีรายชื่อพนักงาน', true)); return; }
+  const {prefix, ts, tm, rows} = dashData();
+  const host = el('div', {className:'dash'});
+  wrap.append(host);
+  const withLeave = rows.filter(r => r.days > 0);
+  const total = rows.reduce((s, r) => s + r.total, 0);
+  host.append(el('div', {className:'kpis'},
+    el('div', {className:'kpi'}, el('b', {textContent:fmt(total)}), el('span', {textContent:'วันลารวม'})),
+    el('div', {className:'kpi'}, el('b', {textContent:`${withLeave.length}/${rows.length}`}), el('span', {textContent:'คนที่ลา / ทั้งหมด'})),
+    el('div', {className:'kpi'}, el('b', {textContent:rows.length ? fmt1(total / rows.length) : '0'}), el('span', {textContent:'เฉลี่ยวัน/คน'}))
+  ));
+  const none = noData('ยังไม่มีข้อมูลการลาในช่วงนี้');
+
+  // 1) Top 10
+  const top = [...rows].filter(r => r.total > 0).sort((a, b) => b.total - a.total || a.e.name.localeCompare(b.e.name, 'th')).slice(0, 10);
+  host.append(card('Top 10 คนลามากที่สุด', 'ตามยอดรวมวันลาในหน้าสรุป',
+    top.length ? hbar(top.map((r, i) => ({label:`${i + 1}. ${r.e.name}`, value:r.total, color:i < 3 ? '#20242b' : '#8b909a', title:`${r.e.name}: ${fmt(r.total)} วัน`})), {labelW:150, labelMax:20}) : none.cloneNode(true)));
+
+  // 2) กะ A / B
+  host.append(shiftCard(rows));
+
+  // 3) รายวัน
+  host.append(dailyCard(prefix, ts, tm, rows));
+
+  // 4) รายคน (แยกตามประเภท)
+  const per = [...rows].filter(r => r.days > 0).sort((a, b) => b.total - a.total || b.days - a.days || a.e.name.localeCompare(b.e.name, 'th'));
+  if(per.length){
+    const rowH = 26, W = 640, labelW = 150, barW = W - labelW - 56;
+    const mx = Math.max(1, ...per.map(r => r.days));
+    const s = svg('svg', {viewBox:`0 0 ${W} ${per.length * rowH + 4}`, class:'chart', role:'img'});
+    per.forEach((r, i) => {
+      const y = i * rowH, g = svg('g');
+      g.append(svg('title', {}, `${r.e.name}: รวม ${fmt(r.total)}\n` + ts.filter(t => r.counts[t.code]).map(t => `${t.code} ${t.name} ${r.counts[t.code]}`).join(', ')));
+      g.append(svg('text', {x:0, y:y + rowH / 2 + 4}, clip(r.e.name + (r.e.shift ? ` (${r.e.shift})` : ''), 20)));
+      let x = labelW;
+      ts.forEach(t => {
+        const n = r.counts[t.code]; if(!n) return;
+        const w = n / mx * barW;
+        const rect = svg('rect', {x, y:y + 4, width:w, height:rowH - 8, fill:typeColor(t.code)});
+        if(t.code === '12'){ rect.setAttribute('fill-opacity', '.6'); }
+        g.append(rect); x += w;
+      });
+      g.append(svg('text', {x:x + 6, y:y + rowH / 2 + 4, class:'mut'}, fmt(r.total)));
+      s.append(g);
+    });
+    host.append(card('สรุปการลาของพนักงานแต่ละคน', 'ความยาวแท่ง = จำนวนวันที่บันทึก แยกสีตามประเภท · ตัวเลขท้ายแท่ง = ยอดรวม', s,
+      legendRow(ts.filter(t => rows.some(r => r.counts[t.code])).map(t => [typeColor(t.code), `${t.code} ${t.name}`]))));
+  }else host.append(card('สรุปการลาของพนักงานแต่ละคน', '', none.cloneNode(true)));
+
+  // 5) ประเภทการลา 1-12
+  const typeTotals = ts.map(t => ({t, n:rows.reduce((s, r) => s + r.counts[t.code], 0)}));
+  host.append(card('สรุปประเภทการลา 01–12', 'จำนวนวันที่บันทึกในแต่ละประเภท (แท่งประ = ลาตามแผน นับเป็น 0 ในยอดรวม)',
+    hbar(typeTotals.map(({t, n}) => ({label:`${t.code} ${t.name}`, value:n, color:typeColor(t.code), dashed:t.value === 0, title:`${t.code} ${t.name}: ${n} วัน`})), {labelW:170, labelMax:24})));
+
+  // 6) ทำนาย
+  host.append(predictionCard());
+}
+
+/* ---------- ทำนายการลา ----------
+   โมเดลสถิติที่คำนวณในเครื่อง (ไม่ส่งข้อมูลออกนอกเครื่อง) ใช้ประวัติ 12 เดือนล่าสุด:
+   - รวมวันลาที่ติดกันเป็น “ครั้ง” แล้วดูระยะห่างเฉลี่ยระหว่างครั้ง
+   - ดูวันในสัปดาห์ที่คนนั้นเริ่มลาบ่อย
+   - ยิ่งห่างจากการลาครั้งล่าสุดนานใกล้ระยะเฉลี่ย โอกาสยิ่งสูง
+   นับเฉพาะรหัส 01 02 03 06 10 (รหัสอื่นเป็นเหตุเฉพาะกิจ คาดเดาไม่ได้) */
+const PREDICT_CODES = new Set(['01','02','03','06','10']);
+function predictLeave(horizon = 30){
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const winStart = addDays(today, -365), tomorrow = addDays(today, 1);
+  let first = null;
+  for(const e of db.employees) for(const d of Object.keys(db.records[e.id] || {})) if(!first || d < first) first = d;
+  const observed = first ? Math.min(365, Math.max(90, dayDiff(parseIso(first), today))) : 365;
+  const daily = Array.from({length:horizon}, () => ({known:0, exp:0, who:[]}));
+  const people = []; let short = 0;
+  for(const e of db.employees){
+    if(!e.active) continue;
+    const rec = db.records[e.id] || {};
+    for(const d of Object.keys(rec)){ const i = dayDiff(today, parseIso(d)); if(i >= 1 && i <= horizon){ daily[i-1].known++; daily[i-1].who.push({e, p:1, known:true}); } }
+    const days = Object.entries(rec).filter(([, c]) => PREDICT_CODES.has(c)).map(([d]) => parseIso(d)).filter(d => d >= winStart && d <= today).sort((a, b) => a - b);
+    const eps = [];
+    for(const d of days){ const l = eps[eps.length - 1]; if(l && dayDiff(l.end, d) <= 1) l.end = d; else eps.push({start:d, end:d}); }
+    if(eps.length < 3){ if(days.length) short++; continue; }
+    const gaps = eps.slice(1).map((x, i) => dayDiff(eps[i].start, x.start));
+    const mean = Math.max(1, gaps.reduce((a, b) => a + b, 0) / gaps.length);
+    const sd = Math.sqrt(gaps.reduce((a, b) => a + (b - mean) * (b - mean), 0) / gaps.length);
+    const cv = sd / mean;
+    const wd = Array(7).fill(0.5); eps.forEach(x => wd[x.start.getDay()]++);
+    const wdSum = wd.reduce((a, b) => a + b, 0), wf = wd.map(v => v / wdSum * 7);
+    const last = eps[eps.length - 1].start, since = dayDiff(last, today), rate = eps.length / observed;
+    for(let i = 1; i <= horizon; i++){
+      const hz = Math.min(2.2, Math.max(0.4, (since + i) / mean));
+      const p = Math.min(0.6, rate * wf[addDays(today, i).getDay()] * hz);
+      daily[i-1].exp += p; daily[i-1].who.push({e, p, known:false});
+    }
+    const base = new Date(Math.max(tomorrow.getTime(), addDays(last, Math.round(mean)).getTime()));
+    let best = base, bw = -1;
+    for(let k = -2; k <= 2; k++){ const c = addDays(base, k); if(c < tomorrow) continue; if(wf[c.getDay()] > bw){ bw = wf[c.getDay()]; best = c; } }
+    const peak = Math.max(...wd);
+    people.push({e, next:best, last, mean:Math.round(mean), eps:eps.length, spread:Math.min(14, Math.max(1, Math.round(sd))),
+      conf:(cv < 0.5 && eps.length >= 5) ? 'สูง' : cv < 1 ? 'กลาง' : 'ต่ำ', topDow:peak >= 2.5 ? wd.indexOf(peak) : -1});
+  }
+  people.sort((a, b) => a.next - b.next);
+  return {today, horizon, daily, people, short};
+}
+
+function predictionCard(){
+  const title = 'AI ทำนายการลาครั้งถัดไป';
+  const sub = 'คำนวณในเครื่องจากรูปแบบการลา 12 เดือนล่าสุด (ไม่ขึ้นกับช่วงที่เลือก) · ใช้ประเมินล่วงหน้า ไม่ใช่ค่าที่แน่นอน';
+  const pr = predictLeave();
+  const hasKnown = pr.daily.some(d => d.known);
+  if(!pr.people.length && !hasKnown){
+    return card(title, sub, noData(`ข้อมูลยังไม่พอสำหรับทำนาย\nต้องมีประวัติการลา (01 02 03 06 10) อย่างน้อย 3 ครั้งต่อคน` + (pr.short ? `\nตอนนี้มี ${pr.short} คนที่มีประวัติแต่ยังไม่ถึง 3 ครั้ง` : '')));
+  }
+  const cols = pr.daily.map((d, i) => {
+    const dt = addDays(pr.today, i + 1);
+    return {label:dt.getDate(), red:dt.getDay() === 0, title:`${shortDate(dt)}: ลงลาไว้ ${d.known} คน · AI คาดว่าเพิ่ม ~${fmt1(d.exp)} คน`,
+      segs:[{v:d.known, color:'#2e8b4a'}, {v:d.exp, color:'#8db0e0'}]};
+  });
+  const kids = [
+    el('div', {className:'predHead', textContent:`30 วันข้างหน้า (ตั้งแต่ ${shortDate(addDays(pr.today, 1))})`}),
+    columns(cols, {integer:false, height:170}),
+    legendRow([['#2e8b4a', 'ลงลาไว้แล้ว (คน)'], ['#8db0e0', 'AI คาดว่าจะลาเพิ่ม (คน)']])
+  ];
+  const ranked = pr.daily.map((d, i) => ({d, dt:addDays(pr.today, i + 1), v:d.known + d.exp})).filter(x => x.v > 0).sort((a, b) => b.v - a.v || a.dt - b.dt).slice(0, 5);
+  if(ranked.length){
+    kids.push(el('div', {className:'predHead', textContent:'วันที่คาดว่าจะมีคนลาเยอะสุด'}));
+    kids.push(el('div', {}, ...ranked.map(x => {
+      const who = [...x.d.who].sort((a, b) => b.p - a.p).slice(0, 3).map(w => w.e.name).join(', ');
+      return el('div', {className:'pred'},
+        el('div', {}, `${shortDate(x.dt)} ${x.dt.getFullYear() + 543}`, el('br'), el('small', {textContent:(x.d.known ? `ลงลาไว้แล้ว ${x.d.known} คน` + (x.d.exp >= 0.05 ? ` + คาดว่าเพิ่ม ~${fmt1(x.d.exp)}` : '') + ' · ' : '') + `ใกล้ลา: ${who}`})),
+        el('div', {className:'when', textContent:`~${fmt1(x.v)} คน`}));
+    })));
+  }
+  if(pr.people.length){
+    kids.push(el('div', {className:'predHead', textContent:'คาดว่าใครจะลาครั้งถัดไป (เรียงตามวันที่ใกล้สุด)'}));
+    kids.push(el('div', {}, ...pr.people.slice(0, 15).map(p => {
+      const bits = [`ลาห่างกันเฉลี่ย ${p.mean} วัน`, `ลาล่าสุด ${shortDate(p.last)}`];
+      if(p.topDow >= 0) bits.push(`มักเริ่มลาวัน${DOW_FULL[p.topDow]}`);
+      return el('div', {className:'pred'},
+        el('div', {}, p.e.name + (p.e.shift ? ` (กะ ${p.e.shift})` : ''), el('br'), el('small', {textContent:bits.join(' · ') + ` · จากข้อมูล ${p.eps} ครั้ง`})),
+        el('div', {className:'r'}, el('div', {className:'when', textContent:`${shortDate(p.next)} (±${p.spread} วัน)`}), el('small', {textContent:`ความมั่นใจ ${p.conf}`})));
+    })));
+    if(pr.people.length > 15) kids.push(el('p', {className:'hint', textContent:`แสดง 15 จาก ${pr.people.length} คน`}));
+  }
+  if(pr.short) kids.push(el('p', {className:'hint', textContent:`มี ${pr.short} คนที่มีประวัติลาไม่ถึง 3 ครั้ง จึงยังไม่นำมาทำนาย`}));
+  return card(title, sub, ...kids);
+}
+
 /* ---------- ส่งออกไฟล์ ---------- */
 function download(filename, text, mime){
   const a = el('a', {href:URL.createObjectURL(new Blob([text], {type:mime})), download:filename});
@@ -661,7 +1032,7 @@ $('addForm').onsubmit = ev => {
   if(db.employees.some(e => e.active && e.name === name && e.code === code) && !confirm('มีชื่อนี้อยู่แล้ว ต้องการเพิ่มซ้ำไหม')) return;
   const id = newId();
   const order = db.employees.reduce((m,e) => Math.max(m, e.order), -1) + 1;
-  db.employees.push({id, name, code, active:true, order});
+  db.employees.push({id, name, code, active:true, order, shift:$('newShift').value});
   db.records[id] = {};
   save(); renderEmps();
   $('newName').value = ''; $('newCode').value = ''; $('newName').focus();
@@ -678,7 +1049,7 @@ function renderEmps(){
   const sorted = [...db.employees].sort((a,b) => b.active - a.active);
   sorted.forEach((e, i) => {
     const btn = (text, onclick, props) => el('button', {type:'button', textContent:text, onclick, ...props});
-    const sub = [e.code, e.active ? '' : 'นำออกแล้ว'].filter(Boolean).join(' ');
+    const sub = [e.code, e.shift ? 'กะ ' + e.shift : '', e.active ? '' : 'นำออกแล้ว'].filter(Boolean).join(' ');
     const who = el('div', {className:'who'}, e.name, el('small', {textContent:sub}));
     const row = el('div', {className:'acts'});
     const item = el('details', {className:'emp' + (e.active ? '' : ' off'), open:openEmp === e.id}, el('summary', {}, who), row);
@@ -700,6 +1071,7 @@ function renderEmps(){
         btn('↓ ลง', () => swap(down), {disabled:!down || !down.active})
       );
     }
+    row.append(btn('กะ: ' + (e.shift || 'ไม่ระบุ'), () => { e.shift = e.shift === 'A' ? 'B' : e.shift === 'B' ? '' : 'A'; done(); }));
     row.append(btn('แก้ไข', () => {
       const name = prompt('ชื่อ-นามสกุล', e.name);
       if(name === null || !name.trim()) return;
@@ -770,7 +1142,7 @@ $('restoreFile').onchange = async ev => {
 function flatten(d){
   const out = {};
   d.employees.forEach(e => {
-    out[`E:${e.id}`] = JSON.stringify([e.name, e.code, e.active ? 1 : 0, e.order]);
+    out[`E:${e.id}`] = JSON.stringify([e.name, e.code, e.active ? 1 : 0, e.order, e.shift || '']);
     for(const [date,code] of Object.entries(d.records[e.id] || {})){
       out[`R:${e.id}:${date}`] = JSON.stringify([code, (d.notes[e.id] || {})[date] || '']);
     }
@@ -785,7 +1157,7 @@ function materialize(items){
   }).filter(x => x && Array.isArray(x[1]));
   for(const [[kind,id],v] of entries){
     if(kind === 'E'){
-      data.employees.push({id, name:String(v[0]), code:String(v[1]), active:!!v[2], order:Number(v[3]) || 0});
+      data.employees.push({id, name:String(v[0]), code:String(v[1]), active:!!v[2], order:Number(v[3]) || 0, shift:(v[4] === 'A' || v[4] === 'B') ? v[4] : ''});
       data.records[id] = {}; data.notes[id] = {};
     }else if(kind === 'T') data.types[id] = {name:v[0], value:v[1]};
   }
@@ -969,17 +1341,20 @@ function toast(msg){
   toastTimer = setTimeout(() => t.style.display = 'none', 2000);
 }
 function renderHeader(){
-  const yearly = view === 'summary' && $('period').value === 'year';
-  const dated = view === 'record' || view === 'summary';
-  $('monthLabel').textContent = !dated ? (view === 'emp' ? 'พนักงาน' : 'ตั้งค่า') : yearly ? `ปี ${curY+543}` : `${MONTHS[curM]} ${curY+543}`;
-  document.body.classList.toggle('yearOnly', yearly || !dated);
-  document.querySelector('.monthnav').style.visibility = dated ? 'visible' : 'hidden';
+  const p = periodOf();
+  const dated = view === 'record' || view === 'summary' || view === 'dash';
+  const yearly = (view === 'summary' || view === 'dash') && p === 'year';
+  const all = view === 'dash' && p === 'all';
+  $('monthLabel').textContent = !dated ? (view === 'emp' ? 'พนักงาน' : 'ตั้งค่า') : all ? 'ทุกช่วงเวลา' : yearly ? `ปี ${curY+543}` : `${MONTHS[curM]} ${curY+543}`;
+  document.body.classList.toggle('yearOnly', yearly || all || !dated);
+  document.querySelector('.monthnav').style.visibility = dated && !all ? 'visible' : 'hidden';
   $('monthPick').value = monthPrefix();
 }
 function renderAll(){
   renderHeader(); renderLegend();
   if(view === 'record') renderGrid();
   else if(view === 'summary') renderSummary();
+  else if(view === 'dash') renderDash();
   else if(view === 'emp') renderEmps();
   else renderSettings();
   renderSyncStatus();
@@ -997,7 +1372,7 @@ function goMonth(y,m){
   renderAll();
   if(view === 'record') scrollToDay();
 }
-const step = dir => (view === 'summary' && $('period').value === 'year') ? goMonth(curY+dir, curM) : goMonth(curY, curM+dir);
+const step = dir => ((view === 'summary' || view === 'dash') && periodOf() === 'year') ? goMonth(curY+dir, curM) : goMonth(curY, curM+dir);
 $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 $('goToday').onclick = () => { const t = new Date(); goMonth(t.getFullYear(), t.getMonth()); };
@@ -1009,6 +1384,7 @@ $('monthPick').onchange = ev => {
 };
 $('search').oninput = renderGrid;
 $('period').onchange = renderAll;
+$('dperiod').onchange = renderAll;
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
 $('pClose').onclick = closePicker;
 $('picker').addEventListener('cancel', ev => { ev.preventDefault(); closePicker(); });
