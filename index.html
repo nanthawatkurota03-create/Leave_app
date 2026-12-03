@@ -306,6 +306,31 @@ dialog::backdrop{background:rgba(23,26,33,.4);backdrop-filter:blur(2px)}
 .legend.wrap{gap:4px 12px}
 .legend span.item{font-size:12px}
 .toolbar button.quiet{padding:0 8px;font-size:14px;color:var(--accent)}
+
+/* ===== อนิเมชั่น ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes growY{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dlgIn{from{transform:scale(.94) translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.view.on{animation:fadeIn .25s ease both}
+.enter table tbody tr{animation:fadeUp .35s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
+.enter table.ov td.ovc i{transform-origin:bottom;animation:growY .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms + 120ms)}
+.enter ~ .legend .item,.legend.enter .item{animation:fadeUp .35s ease both;animation-delay:calc(var(--i,0) * 20ms + 150ms)}
+.enter.dash > *,.enter .dash > *,.enter .pad > *{animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 50ms)}
+.calgrid.enter button{animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0) * 12ms)}
+.calgrid button.just{animation:bump .3s ease}
+dialog[open]{animation:dlgIn .26s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:fadeIn .26s ease}
+@media (max-width:520px){dialog[open]{animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}}
+#toast{animation:toastIn .22s ease}
+button,td.cell button,.codes button,nav svg,.seg button,.monthnav button{transition:background .18s,color .18s,transform .12s,box-shadow .18s}
+.codes button:active,.calgrid button:active{transform:scale(.94)}
+#monthLabel{transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){.view.on,.enter *,dialog[open],#toast{animation:none!important}}
 @media (max-width:520px){
   dialog{border-radius:26px 26px 0 0}
   #gridWrap,#summaryWrap{margin:0 10px}
@@ -616,7 +641,7 @@ function recordTotal(empId, prefix){
 const fmt = n => String(Math.round(n*100)/100);
 
 let gridMode = (()=>{ try{ const v = localStorage.getItem('leaveApp.mode'); if(v === 'ov' || v === 'dt') return v; }catch(_){} return innerWidth <= 700 ? 'ov' : 'dt'; })();
-function setMode(m){ gridMode = m; try{ localStorage.setItem('leaveApp.mode', m); }catch(_){} renderLegend(); renderGrid(); if(m === 'dt') scrollToDay(); }
+function setMode(m){ gridMode = m; try{ localStorage.setItem('leaveApp.mode', m); }catch(_){} renderLegend(); renderGrid(); enter($('gridWrap')); enter($('legend')); if(m === 'dt') scrollToDay(); }
 
 function renderOverview(wrap, list){
   const tm = typeMap(), n = daysIn(curY,curM), todayIso = iso(new Date());
@@ -634,6 +659,7 @@ function renderOverview(wrap, list){
     const short = e.name.split(' ')[0];
     const tr = el('tr', {}, el('td', {className:'name', title:e.name, textContent:short}));
     tr.dataset.emp = e.id;
+    tr.style.setProperty('--i', Math.min(list.indexOf(e), 14));
     for(let d=1; d<=n; d++){
       const code = (db.records[e.id] || {})[`${monthPrefix()}-${pad(d)}`];
       const td = el('td', {className:'ovc' + cls[d]});
@@ -646,6 +672,11 @@ function renderOverview(wrap, list){
   wrap.append(el('table', {className:'ov'}, el('thead', {}, head), body));
 }
 
+function enter(node){
+  if(!node) return;
+  node.querySelectorAll('tbody tr,.block,.kpi,.item,.calgrid button,.dash > *').forEach((c,i) => c.style.setProperty('--i', Math.min(i, 14)));
+  node.classList.remove('enter'); void node.offsetWidth; node.classList.add('enter');
+}
 function renderGrid(){
   const wrap = $('gridWrap');
   $('modeOv').classList.toggle('on', gridMode === 'ov');
@@ -737,7 +768,7 @@ function focusCell(empId, date){
 let calEmp = null, calY = 0, calM = 0;
 function openCal(empId){
   calEmp = empId; calY = curY; calM = curM;
-  renderCal();
+  renderCal(); enter($('calGrid'));
   if(!$('cal').open) $('cal').showModal();
 }
 function renderCal(){
@@ -761,8 +792,8 @@ function renderCal(){
   }
   $('calGrid').replaceChildren(...kids);
 }
-$('calPrev').onclick = () => { const d = new Date(calY, calM-1, 1); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); };
-$('calNext').onclick = () => { const d = new Date(calY, calM+1, 1); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); };
+$('calPrev').onclick = () => { const d = new Date(calY, calM-1, 1); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); enter($('calGrid')); };
+$('calNext').onclick = () => { const d = new Date(calY, calM+1, 1); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); enter($('calGrid')); };
 $('calClose').onclick = () => { $('cal').close(); goMonth(calY, calM); };
 $('cal').addEventListener('click', ev => { if(ev.target === $('cal')) $('calClose').onclick(); });
 $('modeOv').onclick = () => setMode('ov');
@@ -1592,12 +1623,15 @@ function show(name){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   renderAll();
+  enter($(({record:'gridWrap',summary:'summaryWrap',dash:'dashWrap',emp:'v-emp',settings:'v-settings'})[name]));
+  if(name === 'record') enter($('legend'));
   if(name === 'record') scrollToDay();
 }
 function goMonth(y,m){
   const d = new Date(y,m,1);
   curY = d.getFullYear(); curM = d.getMonth();
   renderAll();
+  enter($(({record:'gridWrap',summary:'summaryWrap',dash:'dashWrap'})[view]));
   if(view === 'record') scrollToDay();
 }
 const step = dir => ((view === 'summary' || view === 'dash') && periodOf() === 'year') ? goMonth(curY+dir, curM) : goMonth(curY, curM+dir);
