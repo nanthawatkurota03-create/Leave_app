@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>บันทึกการลา</title>
-<meta name="theme-color" content="#20242b">
+<meta name="theme-color" content="#f3f4f8">
 <meta name="description" content="ระบบบันทึกและสรุปการลาของพนักงาน ใช้งานได้ทั้งออนไลน์และออฟไลน์">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -228,6 +230,86 @@ td.name{cursor:pointer}
 @media (max-width:360px){#monthLabel{font-size:19px}.codes button{font-size:13px}}
 @media (hover:none){button:hover{filter:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== ธีมใหม่ ===== */
+:root{
+  --bg:#f3f4f8; --card:#fff; --ink:#171a21; --muted:#7a808d; --line:#eceef3; --soft:#f0f2f7;
+  --weekend:#f6f7fb; --accent:#4361ee; --accent-soft:#e8ecff; --danger:#d6453d; --sunday:#d6453d;
+  --shadow:0 1px 2px rgba(23,26,33,.04),0 6px 20px rgba(23,26,33,.06);
+}
+body{font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;background:var(--bg);letter-spacing:.005em}
+button{border-radius:14px;font-weight:500;transition:background .15s,transform .1s}
+button:active{transform:scale(.97)}
+button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(67,97,238,.28)}
+button.quiet{color:var(--ink)}
+button.danger{color:var(--danger)}
+:focus-visible{outline-color:var(--accent)}
+input[type=text],input[type=url],input[type=password],input[type=number],select,textarea{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(23,26,33,.03)}
+input[type=text]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+header{padding:calc(14px + env(safe-area-inset-top)) 14px 8px 20px}
+#monthLabel{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.monthnav{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:2px;gap:0}
+.monthnav .arrow{min-width:44px;min-height:44px;font-size:24px;color:var(--ink)}
+#goToday{background:var(--accent-soft);color:var(--accent);font-weight:600;min-height:44px;padding:0 14px;border-radius:14px;margin-left:2px}
+.title:focus-within{outline-color:var(--accent)}
+.toolbar{padding:8px 16px 12px}
+.seg{background:#e6e8ef;border-radius:14px}
+.seg button{border-radius:11px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,26,33,.12)}
+.hintbar{padding:0 20px 8px;font-size:12.5px}
+.scroll{background:transparent}
+#gridWrap,#summaryWrap{margin:0 12px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);flex:0 1 auto;max-height:100%}
+#dashWrap{background:transparent}
+thead th{background:var(--card);font-weight:600}
+.name{background:var(--card)}
+td.total,th.total{background:var(--card);color:var(--accent)}
+th.today .num{background:var(--accent)}
+table.ov th.today span{background:var(--accent)}
+th,td{border-bottom-color:var(--line)}
+tr:last-child td{border-bottom:0}
+.sat,.sun,thead th.sat,thead th.sun{background:var(--weekend)}
+td.cell button{border-radius:12px}
+td.cell button.hasNote::after{background:var(--accent)}
+table.ov td.name{font-weight:600}
+table.ov td.ovc i{border-radius:5px;margin:9px 1px;width:auto}
+table.ov td.ovc{border-left:0}
+table.ov tr:active td{background:var(--accent-soft)}
+.legend{margin:12px 12px 8px;padding:14px 16px;border:0;border-radius:20px;background:var(--card);box-shadow:var(--shadow);flex:none}
+.legend.wrap{gap:8px 16px}
+.legend span.item{font-size:13px}
+.legend .item b{color:var(--ink);font-weight:600}
+.legend i.sw{border-radius:5px}
+nav{border:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:0 12px calc(10px + env(safe-area-inset-bottom));border-radius:26px;box-shadow:0 8px 30px rgba(23,26,33,.12);padding:6px}
+nav button{min-height:56px;border-radius:20px;font-size:12px}
+nav button.on{color:var(--accent);font-weight:600}
+nav button.on svg{background:var(--accent-soft)}
+nav svg{stroke-width:1.8}
+.pad,.dash{padding-top:8px}
+.block{background:var(--card);border:0;border-radius:22px;box-shadow:var(--shadow);padding:18px 18px 20px;margin-bottom:12px}
+.block:last-child{border-bottom:0}
+.block h2{font-size:16px;font-weight:700;margin-bottom:12px}
+.emp summary{padding:10px 0}
+.emp .who{font-weight:500}
+.kpi{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.kpi b{color:var(--accent)}
+.pill.top{background:var(--accent)}
+dialog{border-radius:26px;box-shadow:0 24px 60px rgba(23,26,33,.25)}
+dialog::backdrop{background:rgba(23,26,33,.4);backdrop-filter:blur(2px)}
+.sheet h3{font-weight:700}
+.codes button{border-radius:16px;font-weight:500}
+.codes button.sel{outline-color:var(--accent)}
+.calgrid button{border-radius:14px;background:var(--soft)}
+.calgrid button.today{outline-color:var(--accent)}
+.calgrid button.hasNote::after{background:var(--accent)}
+#toast{background:var(--ink);border-radius:14px}
+.legend{padding:10px 14px;margin:10px 12px 6px}
+.legend.wrap{gap:4px 12px}
+.legend span.item{font-size:12px}
+.toolbar button.quiet{padding:0 8px;font-size:14px;color:var(--accent)}
+@media (max-width:520px){
+  dialog{border-radius:26px 26px 0 0}
+  #gridWrap,#summaryWrap{margin:0 10px}
+}
 </style>
 </head>
 <body>
