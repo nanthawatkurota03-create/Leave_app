@@ -173,6 +173,48 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
 .pred small{color:var(--muted);font-size:12px;line-height:1.4}
 .pred .r{text-align:right}
 .predHead{margin:14px 0 2px;font-size:13px;font-weight:600}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;flex:none}
+.seg button{min-height:42px;padding:0 14px;border-radius:9px;background:transparent;font-size:15px}
+.seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+table.ov{width:100%;min-width:0;table-layout:fixed}
+table.ov th,table.ov td{height:auto}
+table.ov th.day{width:auto;min-width:0}
+table.ov th.name{padding-left:12px;text-align:left;width:92px;min-width:92px;max-width:92px}
+table.ov thead th.day{z-index:1;overflow:visible}
+table.ov thead th.day.tick{z-index:2}
+table.ov th.day span{display:block;white-space:nowrap;text-align:center;margin:0 -8px}
+table.ov thead th{height:34px;font-size:10px;font-weight:500;color:var(--muted);padding:0}
+table.ov thead th.name,table.ov thead th.total{font-size:13px}
+table.ov th.today{color:#fff}
+table.ov th.today span{background:var(--ink);border-radius:6px;margin:0 -6px}
+table.ov th.sun{color:var(--sunday)}
+table.ov td.name{width:92px;min-width:92px;max-width:92px;font-size:15px;font-weight:500;padding:0 4px 0 12px;cursor:pointer}
+table.ov td.total,table.ov th.total{width:34px;min-width:34px;padding:0 4px;font-size:14px}
+table.ov td.ovc{padding:0;height:52px;border-left:1px solid #fff;cursor:pointer}
+table.ov td.ovc i{display:block;height:34px;margin:9px 0}
+table.ov td.ovc.sat,table.ov td.ovc.sun{background:var(--weekend)}
+table.ov td.ovc i.pl{background:#fff!important;border:2px solid #2e8b4a;box-sizing:border-box}
+table.ov tr:active td{background:var(--soft)}
+td.name{cursor:pointer}
+.legend.wrap{flex-wrap:wrap;overflow:visible;gap:6px 14px}
+.legend i.sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.legend i.sw.pl{background:#fff!important;border:2px solid #2e8b4a}
+.hintbar{padding:0 16px 6px;font-size:13px;color:var(--muted)}
+#cal .sheet{padding-top:14px}
+.calhead{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.calhead h3{margin:0 auto 0 0;font-size:19px}
+.calhead .arrow{min-width:var(--tap);padding:0;font-size:26px;line-height:1}
+.calsub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calgrid .dw{text-align:center;font-size:13px;color:var(--muted);padding:2px 0}
+.calgrid .dw.s0{color:var(--sunday)}
+.calgrid button{position:relative;min-height:0;height:56px;padding:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15;background:var(--soft)}
+.calgrid button small{font-size:11px;color:var(--muted)}
+.calgrid button b{font-size:18px;font-weight:700}
+.calgrid button.today{outline:2px solid var(--ink);outline-offset:-2px}
+.calgrid button.on small{color:inherit;opacity:.8}
+.calgrid button.hasNote::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--ink);border:1.5px solid #fff}
+.calgrid .pad0{visibility:hidden}
 @media (max-width:520px){
   :root{--nameW:120px}
   .name{padding-left:12px;padding-right:6px;font-size:15px}
@@ -207,8 +249,10 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
 <main>
   <section class="view on" id="v-record">
     <div class="toolbar">
-      <input type="text" id="search" class="grow" placeholder="ค้นหาชื่อหรือรหัสพนักงาน" aria-label="ค้นหาพนักงาน">
+      <input type="text" id="search" class="grow" placeholder="ค้นหาชื่อ" aria-label="ค้นหาพนักงาน">
+      <div class="seg" role="group" aria-label="มุมมอง"><button type="button" id="modeOv">ทั้งเดือน</button><button type="button" id="modeDt">รายวัน</button></div>
     </div>
+    <div class="hintbar" id="hintbar"></div>
     <div class="scroll" id="gridWrap"></div>
     <div class="legend" id="legend"></div>
   </section>
@@ -307,6 +351,19 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
   <button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>ตั้งค่า</button>
 </nav>
 
+<dialog id="cal">
+  <div class="sheet">
+    <div class="calhead">
+      <h3 id="calName"></h3>
+      <button class="quiet arrow" id="calPrev" aria-label="เดือนก่อนหน้า">‹</button>
+      <button class="quiet arrow" id="calNext" aria-label="เดือนถัดไป">›</button>
+    </div>
+    <p class="calsub" id="calSub"></p>
+    <div class="calgrid" id="calGrid"></div>
+    <div class="actions" style="margin-top:14px"><button class="primary" id="calClose" style="flex:1">เสร็จ</button></div>
+  </div>
+</dialog>
+
 <dialog id="picker">
   <div class="sheet">
     <h3 id="pName"></h3>
@@ -322,8 +379,8 @@ dialog::backdrop{background:rgba(31,35,40,.32)}
     </div>
     <div class="actions">
       <button class="danger" id="pClear">ล้างช่อง</button>
-      <button class="quiet" id="pClose">ปิด</button>
-      <button class="primary" id="pSaveNote">บันทึกหมายเหตุ</button>
+      <button id="pSaveNote">บันทึกหมายเหตุ</button>
+      <button class="primary" id="pClose">ปิด</button>
     </div>
   </div>
 </dialog>
@@ -476,8 +533,42 @@ function recordTotal(empId, prefix){
 }
 const fmt = n => String(Math.round(n*100)/100);
 
+let gridMode = (()=>{ try{ const v = localStorage.getItem('leaveApp.mode'); if(v === 'ov' || v === 'dt') return v; }catch(_){} return innerWidth <= 700 ? 'ov' : 'dt'; })();
+function setMode(m){ gridMode = m; try{ localStorage.setItem('leaveApp.mode', m); }catch(_){} renderLegend(); renderGrid(); if(m === 'dt') scrollToDay(); }
+
+function renderOverview(wrap, list){
+  const tm = typeMap(), n = daysIn(curY,curM), todayIso = iso(new Date());
+  const head = el('tr', {}, el('th', {className:'name', textContent:'ชื่อ'}));
+  const cls = [];
+  for(let d=1; d<=n; d++){
+    const date = new Date(curY,curM,d), w = date.getDay();
+    cls[d] = w === 0 ? ' sun' : w === 6 ? ' sat' : '';
+    const isT = iso(date) === todayIso;
+    head.append(el('th', {className:'day' + cls[d] + (isT ? ' today' : '') + ((isT || d === 1 || d % 5 === 0) ? ' tick' : '')}, el('span', {textContent:(isT || d === 1 || d % 5 === 0) ? d : ''})));
+  }
+  head.append(el('th', {className:'total', textContent:'รวม'}));
+  const body = el('tbody');
+  list.forEach(e => {
+    const short = e.name.split(' ')[0];
+    const tr = el('tr', {}, el('td', {className:'name', title:e.name, textContent:short}));
+    tr.dataset.emp = e.id;
+    for(let d=1; d<=n; d++){
+      const code = (db.records[e.id] || {})[`${monthPrefix()}-${pad(d)}`];
+      const td = el('td', {className:'ovc' + cls[d]});
+      if(code){ const i = el('i'); i.style.background = typeColor(code); if(tm[code].planned) i.className = 'pl'; td.append(i); }
+      tr.append(td);
+    }
+    tr.append(el('td', {className:'total', textContent:fmt(recordTotal(e.id, monthPrefix()))}));
+    body.append(tr);
+  });
+  wrap.append(el('table', {className:'ov'}, el('thead', {}, head), body));
+}
+
 function renderGrid(){
   const wrap = $('gridWrap');
+  $('modeOv').classList.toggle('on', gridMode === 'ov');
+  $('modeDt').classList.toggle('on', gridMode === 'dt');
+  $('hintbar').textContent = gridMode === 'ov' ? 'แตะชื่อหรือแถวของคนนั้นเพื่อเปิดปฏิทินและบันทึกการลา' : '';
   const q = $('search').value.trim().toLowerCase();
   const all = visibleEmps(monthPrefix());
   const list = all.filter(e => !q || (e.name + ' ' + e.code).toLowerCase().includes(q));
@@ -487,6 +578,7 @@ function renderGrid(){
     wrap.append(emptyBox(all.length ? 'ไม่พบชื่อที่ค้นหา' : 'ยังไม่มีรายชื่อพนักงาน', !all.length));
     return;
   }
+  if(gridMode === 'ov'){ renderOverview(wrap, list); wrap.scrollLeft = 0; wrap.scrollTop = keep[1]; return; }
   const tm = typeMap(), n = daysIn(curY,curM), todayIso = iso(new Date());
   const head = el('tr', {}, el('th', {className:'name', textContent:'พนักงาน'}));
   const cls = [];
@@ -501,6 +593,7 @@ function renderGrid(){
   const body = el('tbody');
   list.forEach((e, r) => {
     const tr = el('tr', {}, nameCell(e));
+    tr.dataset.emp = e.id;
     for(let d=1; d<=n; d++){
       const date = `${monthPrefix()}-${pad(d)}`;
       const code = (db.records[e.id] || {})[date];
@@ -532,7 +625,16 @@ function scrollToDay(){
 }
 
 function renderLegend(){
-  $('legend').replaceChildren(...types().map(t => el('span', {className:'item'}, tag(t), t.name)));
+  const lg = $('legend');
+  lg.classList.toggle('wrap', view === 'record' && gridMode === 'ov');
+  if(view === 'record' && gridMode === 'ov'){
+    lg.replaceChildren(...types().map(t => {
+      const i = el('i', {className:'sw' + (t.planned ? ' pl' : '')}); i.style.background = typeColor(t.code);
+      return el('span', {className:'item'}, i, el('b', {textContent:t.code}), t.name);
+    }));
+    return;
+  }
+  lg.replaceChildren(...types().map(t => el('span', {className:'item'}, tag(t), t.name)));
 }
 
 const getNote = (empId, date) => (db.notes[empId] || {})[date] || '';
@@ -548,6 +650,41 @@ function focusCell(empId, date){
   const b = $('gridWrap').querySelector(`button[data-emp="${CSS.escape(empId)}"][data-date="${date}"]`);
   if(b) b.focus();
 }
+
+/* ---------- ปฏิทินรายคน ---------- */
+let calEmp = null, calY = 0, calM = 0;
+function openCal(empId){
+  calEmp = empId; calY = curY; calM = curM;
+  renderCal();
+  if(!$('cal').open) $('cal').showModal();
+}
+function renderCal(){
+  const e = db.employees.find(x => x.id === calEmp);
+  if(!e){ if($('cal').open) $('cal').close(); return; }
+  const tm = typeMap(), pre = `${calY}-${pad(calM+1)}`, n = daysIn(calY,calM), todayIso = iso(new Date());
+  $('calName').textContent = e.name;
+  $('calSub').textContent = `${MONTHS[calM]} ${calY+543} · รวม ${fmt(recordTotal(e.id, pre))} วัน`;
+  const kids = DOW.map((d,i) => el('div', {className:'dw s' + i, textContent:d}));
+  const first = new Date(calY,calM,1).getDay();
+  for(let i=0;i<first;i++) kids.push(el('button', {className:'pad0', disabled:true, tabIndex:-1}));
+  for(let d=1; d<=n; d++){
+    const date = `${pre}-${pad(d)}`, code = (db.records[e.id] || {})[date];
+    const b = el('button', {type:'button'}, el('small', {textContent:d}), el('b', {textContent:code || ''}));
+    if(code){ paint(b, tm[code]); b.classList.add('on'); b.title = tm[code].name; }
+    if(date === todayIso) b.classList.add('today');
+    if(getNote(e.id, date)) b.classList.add('hasNote');
+    b.setAttribute('aria-label', `${d} ${code ? tm[code].name : 'ว่าง'}`);
+    b.onclick = () => openPicker(e.id, date);
+    kids.push(b);
+  }
+  $('calGrid').replaceChildren(...kids);
+}
+$('calPrev').onclick = () => { const d = new Date(calY, calM-1, 1); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); };
+$('calNext').onclick = () => { const d = new Date(calY, calM+1, 1); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); };
+$('calClose').onclick = () => { $('cal').close(); goMonth(calY, calM); };
+$('cal').addEventListener('click', ev => { if(ev.target === $('cal')) $('calClose').onclick(); });
+$('modeOv').onclick = () => setMode('ov');
+$('modeDt').onclick = () => setMode('dt');
 
 /* ---------- หน้าต่างเลือกรหัส ---------- */
 let target = null;
@@ -600,7 +737,7 @@ function applyCode(code){
     if(clash && !confirm(`มีบันทึกเดิม ${clash} วันในช่วงนี้ ต้องการเขียนทับไหม`)) return;
   }
   dates.forEach(x => setCell(empId, x, code, note));
-  save(); $('picker').close(); renderGrid(); focusCell(empId, date);
+  save(); $('picker').close(); renderGrid(); if($('cal').open) renderCal(); else focusCell(empId, date);
   if(count > 1) toast(`${code ? 'บันทึก' : 'ล้าง'} ${count} วัน ถึง ${thaiDate(new Date(dates[dates.length-1] + 'T00:00:00'))}`);
 }
 
@@ -608,7 +745,9 @@ function applyCode(code){
 let typed = '', typedAt = 0, typedOn = null;
 $('gridWrap').addEventListener('click', ev => {
   const b = ev.target.closest('td.cell button');
-  if(b) openPicker(b.dataset.emp, b.dataset.date);
+  if(b){ openPicker(b.dataset.emp, b.dataset.date); return; }
+  const tr = ev.target.closest('tr');
+  if(tr && tr.dataset.emp && (ev.target.closest('td.name') || (gridMode === 'ov' && ev.target.closest('td')))) openCal(tr.dataset.emp);
 });
 $('gridWrap').addEventListener('keydown', ev => {
   const b = ev.target.closest('td.cell button');
@@ -1403,7 +1542,7 @@ $('pSaveNote').onclick = () => {
 $('pClear').onclick = () => applyCode('');
 $('picker').addEventListener('click', ev => { if(ev.target === $('picker')) closePicker(); });
 // เปิดหลายแท็บพร้อมกัน: โหลดข้อมูลล่าสุดเสมอ
-window.addEventListener('storage', ev => { if(ev.key === KEY){ db = load(); if($('picker').open) $('picker').close(); renderAll(); } });
+window.addEventListener('storage', ev => { if(ev.key === KEY){ db = load(); if($('picker').open) $('picker').close(); if($('cal').open) $('cal').close(); renderAll(); } });
 
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvent = ev; $('installBtn').hidden = false; });
