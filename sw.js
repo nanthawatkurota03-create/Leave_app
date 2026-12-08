@@ -1,6 +1,6 @@
 /* Leave App Service Worker — offline shell + network-first navigation */
 const PREFIX = 'leave-app-';
-const CACHE = PREFIX + 'v10';
+const CACHE = PREFIX + 'v11';
 const CORE_FILES = ['./', './index.html'];
 const OPTIONAL_FILES = [
   './manifest.webmanifest',
