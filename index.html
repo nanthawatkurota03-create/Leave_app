@@ -349,6 +349,26 @@ td.cell button.part small{font-size:10.5px;font-weight:500;opacity:.8}
 .dur .hrs input{width:84px;text-align:center}
 .dur small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 
+/* ===== ออกโอที (ฟ้า / เขียว / แดง) ===== */
+.ot-b{--otc:#2f6fbf}.ot-g{--otc:#2e8b4a}.ot-r{--otc:#d03a36}
+i.ot{position:absolute;left:18%;right:18%;bottom:2px;height:5px;border-radius:3px;display:block;background:var(--otc);pointer-events:none}
+i.ot.over{background:repeating-linear-gradient(90deg,#2e8b4a 0 3px,#fff 3px 5px);box-shadow:0 0 0 1px #2e8b4a}
+.calgrid i.ot{bottom:3px}
+table.ov td.ovc{position:relative}
+table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:auto;border-radius:2px}
+.otsw{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--otc)}
+.otchip{display:inline-flex;flex-direction:column;align-items:center;background:var(--otc);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;line-height:1.15;font-weight:600}
+.otchip small{font-size:11px;font-weight:500}
+.overq{display:block;color:#c23f3a;font-size:11px;font-weight:600;line-height:1.1}
+.ots{margin:16px 0 4px}
+.ots h4{margin:0 0 8px;font-size:15px;font-weight:600}
+.ots .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ots button{min-height:54px;padding:6px 4px;font-size:13px;line-height:1.25;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ots button b{font-size:15px;font-weight:600}
+.ots button[data-k="b"],.ots button[data-k="g"],.ots button[data-k="r"]{background:var(--otc);color:#fff}
+.ots button.sel{outline:2px solid var(--ink);outline-offset:2px}
+.ots small{display:block;color:var(--muted);font-size:13px;margin-top:8px;line-height:1.55}
+
 /* ===== พิมพ์ ===== */
 #printBtn{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 #printBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -554,6 +574,16 @@ td.cell button.part small{font-size:10.5px;font-weight:500;opacity:.8}
       <small id="pDurHint">เลือกระยะเวลาก่อน แล้วกดรหัสการลา</small>
     </div>
     <div class="codes" id="pCodes"></div>
+    <div class="ots" id="pOt">
+      <h4>ออกโอที</h4>
+      <div class="row">
+        <button type="button" class="ot-b" data-k="b"><b>ฟ้า</b><span>งานหมด</span></button>
+        <button type="button" class="ot-g" data-k="g"><b>เขียว</b><span>ใช้สิทธิ์</span></button>
+        <button type="button" class="ot-r" data-k="r"><b>แดง</b><span>นอกแผน</span></button>
+        <button type="button" data-k=""><b>ล้าง</b><span>ไม่ออก</span></button>
+      </div>
+      <small id="pOtHint"></small>
+    </div>
     <label class="note"><span class="sr">หมายเหตุ</span>
       <textarea id="pNote" rows="2" maxlength="500" placeholder="หมายเหตุ เช่น เหตุผลการลา"></textarea>
       <small>พิมพ์แล้วกดรหัสการลา หรือกด “บันทึกหมายเหตุ”</small>
@@ -624,7 +654,8 @@ function forgetSyncState(){
 /* ---------- ข้อมูล ---------- */
 /* parts[empId][date] = ระยะเวลาของวันนั้น (ไม่มี = เต็มวัน): 'am' ครึ่งเช้า, 'pm' ครึ่งบ่าย, 'h3.5' = 3.5 ชั่วโมง
    hpd = ชั่วโมงทำงานต่อวัน ใช้แปลงรายชั่วโมงเป็นวัน */
-const blank = () => ({version:1, employees:[], records:{}, notes:{}, parts:{}, types:{}, hpd:8, lastBackup:null});
+const blank = () => ({version:1, employees:[], records:{}, notes:{}, parts:{}, ot:{}, types:{}, hpd:8, lastBackup:null});
+function validOt(k){ return k === 'b' || k === 'g' || k === 'r'; }
 function validPart(p){
   if(p === 'am' || p === 'pm') return true;
   const m = /^h(\d+(?:\.\d+)?)$/.exec(typeof p === 'string' ? p : '');
@@ -650,6 +681,11 @@ function normalize(d){
     out.notes[e.id] = {};
     for(const [date,text] of Object.entries(srcNotes || {})){
       if(rec[date] && typeof text === 'string' && text) out.notes[e.id][date] = text.slice(0,500);
+    }
+    out.ot[e.id] = {};
+    const srcOt = d.ot && Object.prototype.hasOwnProperty.call(d.ot, e.id) ? d.ot[e.id] : {};
+    for(const [date,k] of Object.entries(srcOt || {})){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(date) && validOt(k)) out.ot[e.id][date] = k;
     }
     out.parts[e.id] = {};
     const srcParts = d.parts && Object.prototype.hasOwnProperty.call(d.parts, e.id) ? d.parts[e.id] : {};
@@ -718,7 +754,7 @@ const periodOf = () => view === 'dash' ? $('dperiod').value : $('period').value;
 const periodPrefix = () => { const p = periodOf(); return p === 'year' ? `${curY}-` : p === 'all' ? '' : monthPrefix(); };
 
 // พนักงานที่ต้องแสดง = ยังใช้งานอยู่ หรือ มีบันทึกในช่วงที่ดู
-const visibleEmps = prefix => db.employees.filter(e => e.active || Object.keys(db.records[e.id] || {}).some(k => k.startsWith(prefix)));
+const visibleEmps = prefix => db.employees.filter(e => e.active || Object.keys(db.records[e.id] || {}).some(k => k.startsWith(prefix)) || Object.keys(db.ot[e.id] || {}).some(k => k.startsWith(prefix)));
 
 function el(tag, props, ...kids){
   const n = document.createElement(tag);
@@ -756,6 +792,38 @@ function partPaint(t, part){
   else { const p = Math.round(Math.max(.12, partFrac(part)) * 100); bg = `linear-gradient(0deg,${fill} ${p}%,transparent ${p}%)`; }
   return {bg, ink};
 }
+
+/* ---------- ออกโอที ----------
+   db.ot[empId][date] = 'b' ฟ้า | 'g' เขียว | 'r' แดง (บันทึกแยกจากการลา)
+   สีเขียวมีสิทธิ์ 1 ครั้งต่อสัปดาห์ (จันทร์–อาทิตย์) ครั้งที่ 2 ขึ้นไปในสัปดาห์เดียวกันนับเป็น "เกินสิทธิ์" */
+const OT_TYPES = {
+  b:{label:'ฟ้า', name:'ออกโอที สีฟ้า', desc:'งานหมด / PC ปิดโอ / ไม่มีงาน', color:'#2f6fbf'},
+  g:{label:'เขียว', name:'ออกโอที สีเขียว', desc:'ใช้สิทธิ์ ไม่กระทบประเมิน (1 สิทธิ์/สัปดาห์)', color:'#2e8b4a'},
+  r:{label:'แดง', name:'ออกโอที สีแดง', desc:'ออกนอกแผนผลิต กระทบการผลิต', color:'#d03a36'}
+};
+const getOt = (empId, date) => (db.ot[empId] || {})[date] || '';
+function setOt(empId, date, kind){
+  const m = db.ot[empId] || (db.ot[empId] = {});
+  if(kind) m[date] = kind; else delete m[date];
+}
+function otWeekStart(date){ const d = parseIso(date); return iso(addDays(d, -((d.getDay() + 6) % 7))); }
+// วันที่ออกโอทีสีเขียวที่เกินสิทธิ์ (ครั้งที่ 2 ขึ้นไปของสัปดาห์เดียวกัน)
+function otOverSet(empId){
+  const m = db.ot[empId] || {}, seen = {}, over = new Set();
+  Object.keys(m).filter(d => m[d] === 'g').sort().forEach(d => { const w = otWeekStart(d); if(seen[w]) over.add(d); else seen[w] = d; });
+  return over;
+}
+function otGreenInWeek(empId, date){
+  const m = db.ot[empId] || {}, w = otWeekStart(date);
+  return Object.keys(m).filter(d => d !== date && m[d] === 'g' && otWeekStart(d) === w).sort()[0] || '';
+}
+function otCounts(empId, prefix){
+  const c = {b:0, g:0, r:0, over:0}, m = db.ot[empId] || {}, over = otOverSet(empId);
+  for(const [d,k] of Object.entries(m)) if(d.startsWith(prefix)){ c[k]++; if(over.has(d)) c.over++; }
+  return c;
+}
+const otText = (kind, over) => `${OT_TYPES[kind].name} (${OT_TYPES[kind].desc})${over ? ' · เกินสิทธิ์สัปดาห์นี้' : ''}`;
+const otMark = (kind, over) => el('i', {className:`ot ot-${kind}${over ? ' over' : ''}`});
 
 /* ---------- ความกว้างคอลัมน์ชื่อ: วัดจากชื่อจริง ไม่ตัดด้วย … ---------- */
 let _mctx;
@@ -817,6 +885,7 @@ function renderOverview(wrap, list){
   const body = el('tbody');
   list.forEach(e => {
     const tr = el('tr', {}, el('td', {className:'name', title:e.name, textContent:e.name}));
+    const over = otOverSet(e.id);
     tr.dataset.emp = e.id;
     tr.style.setProperty('--i', Math.min(list.indexOf(e), 14));
     for(let d=1; d<=n; d++){
@@ -831,6 +900,8 @@ function renderOverview(wrap, list){
         if(part) td.title = `${tm[code].name} · ${partLabel(part)}`;
         td.append(i);
       }
+      const ot = getOt(e.id, date);
+      if(ot){ td.append(otMark(ot, over.has(date))); td.title = (td.title ? td.title + '\n' : '') + otText(ot, over.has(date)); }
       tr.append(td);
     }
     tr.append(el('td', {className:'total', textContent:fmt(recordTotal(e.id, monthPrefix()))}));
@@ -874,6 +945,7 @@ function renderGrid(){
   const body = el('tbody');
   list.forEach((e, r) => {
     const tr = el('tr', {}, nameCell(e));
+    const over = otOverSet(e.id);
     tr.dataset.emp = e.id;
     for(let d=1; d<=n; d++){
       const date = `${monthPrefix()}-${pad(d)}`;
@@ -898,6 +970,12 @@ function renderGrid(){
         btn.title += `\nหมายเหตุ: ${note}`;
         btn.setAttribute('aria-label', `${btn.getAttribute('aria-label')} หมายเหตุ ${note}`);
       }
+      const ot = getOt(e.id, date);
+      if(ot){
+        btn.append(otMark(ot, over.has(date)));
+        btn.title = (btn.title ? btn.title + '\n' : '') + otText(ot, over.has(date));
+        btn.setAttribute('aria-label', `${btn.getAttribute('aria-label')} ${OT_TYPES[ot].name}${over.has(date) ? ' เกินสิทธิ์' : ''}`);
+      }
       tr.append(el('td', {className:'cell' + cls[d]}, btn));
     }
     tr.append(el('td', {className:'total', textContent:fmt(recordTotal(e.id, monthPrefix()))}));
@@ -915,6 +993,7 @@ function scrollToDay(){
   wrap.scrollLeft = th ? th.offsetLeft - name.offsetWidth - th.offsetWidth * 2 : 0;
 }
 
+const otLegend = () => Object.entries(OT_TYPES).map(([k,o]) => el('span', {className:'item', title:`${o.name}: ${o.desc}`}, el('i', {className:`otsw ot-${k}`}), `OT ${o.label}`));
 function renderLegend(){
   const lg = $('legend');
   lg.classList.toggle('wrap', view === 'record' && gridMode === 'ov');
@@ -922,10 +1001,10 @@ function renderLegend(){
     lg.replaceChildren(...types().map(t => {
       const i = el('i', {className:'sw' + (t.planned ? ' pl' : '')}); i.style.background = typeColor(t.code);
       return el('span', {className:'item'}, i, el('b', {textContent:t.code}), t.name);
-    }));
+    }), ...otLegend());
     return;
   }
-  lg.replaceChildren(...types().map(t => el('span', {className:'item'}, tag(t), t.name)));
+  lg.replaceChildren(...types().map(t => el('span', {className:'item'}, tag(t), t.name)), ...otLegend());
 }
 
 const getNote = (empId, date) => (db.notes[empId] || {})[date] || '';
@@ -958,6 +1037,7 @@ function renderCal(){
   const tm = typeMap(), pre = `${calY}-${pad(calM+1)}`, n = daysIn(calY,calM), todayIso = iso(new Date());
   $('calName').textContent = e.name;
   $('calSub').textContent = `${MONTHS[calM]} ${calY+543} · รวม ${fmt(recordTotal(e.id, pre))} วัน`;
+  const over = otOverSet(e.id);
   const kids = DOW.map((d,i) => el('div', {className:'dw s' + i, textContent:d}));
   const first = new Date(calY,calM,1).getDay();
   for(let i=0;i<first;i++) kids.push(el('button', {className:'pad0', disabled:true, tabIndex:-1}));
@@ -972,6 +1052,8 @@ function renderCal(){
     }
     if(date === todayIso) b.classList.add('today');
     if(getNote(e.id, date)) b.classList.add('hasNote');
+    const ot = getOt(e.id, date);
+    if(ot){ b.append(otMark(ot, over.has(date))); b.title = (b.title ? b.title + '\n' : '') + otText(ot, over.has(date)); }
     b.setAttribute('aria-label', `${d} ${code ? tm[code].name + (part ? ' ' + partLabel(part) : '') : 'ว่าง'}`);
     b.onclick = () => openPicker(e.id, date);
     kids.push(b);
@@ -999,6 +1081,7 @@ function openPicker(empId, date){
   $('pNote').value = getNote(empId, date);
   target.note = $('pNote').value;
   setPartUI(current ? getPart(empId, date) : '');
+  updateOtUI();
   $('pCodes').replaceChildren(...types().map(t => {
     const b = el('button', {type:'button', className:t.code === current ? 'sel' : ''}, el('b', {textContent:t.code}), el('span', {textContent:t.name}));
     paint(b,t);
@@ -1029,6 +1112,28 @@ function readPart(){
   }
   return 'h' + h;
 }
+function updateOtUI(){
+  const {empId, date} = target, cur = getOt(empId, date), other = otGreenInWeek(empId, date);
+  $('pOt').querySelectorAll('button[data-k]').forEach(b => b.classList.toggle('sel', !!cur && b.dataset.k === cur));
+  const lines = ['ฟ้า = งานหมด / PC ปิดโอ / ไม่มีงาน · เขียว = ใช้สิทธิ์ 1 ครั้ง/สัปดาห์ ไม่กระทบประเมิน · แดง = ออกนอกแผนผลิต กระทบการผลิต'];
+  if(other) lines.push(`สัปดาห์นี้ (จันทร์–อาทิตย์) ใช้สิทธิ์สีเขียวแล้วเมื่อ ${thaiDate(parseIso(other))}`);
+  $('pOtHint').textContent = lines.join('\n');
+  $('pOtHint').style.whiteSpace = 'pre-line';
+}
+$('pOt').onclick = ev => {
+  const b = ev.target.closest('button[data-k]');
+  if(!b) return;
+  const {empId, date} = target, cur = getOt(empId, date);
+  const kind = b.dataset.k === cur ? '' : b.dataset.k; // กดสีเดิมซ้ำ = ยกเลิก
+  if(kind === cur) return;
+  if(noteChanged() && !confirm('ยังไม่ได้บันทึกหมายเหตุ ต้องการปิดโดยไม่บันทึกไหม')) return;
+  if(kind === 'g'){
+    const other = otGreenInWeek(empId, date);
+    if(other && !confirm(`สัปดาห์นี้ (จันทร์–อาทิตย์) ใช้สิทธิ์ออกโอทีสีเขียวไปแล้วเมื่อ ${thaiDate(parseIso(other))}\nถ้าบันทึกอีกครั้งจะนับเป็นเกินสิทธิ์ ต้องการบันทึกไหม`)) return;
+  }
+  setOt(empId, date, kind); save(); $('picker').close(); renderGrid(); if($('cal').open) renderCal(); else focusCell(empId, date);
+  toast(kind ? OT_TYPES[kind].name : 'ล้างการออกโอที');
+};
 const noteChanged = () => $('pNote').value !== target.note;
 function closePicker(){
   if(noteChanged() && !confirm('ยังไม่ได้บันทึกหมายเหตุ ต้องการปิดโดยไม่บันทึกไหม')) return;
@@ -1104,7 +1209,7 @@ function summaryData(){
   return visibleEmps(prefix).map(e => {
     const counts = Object.fromEntries(ts.map(t => [t.code,0]));
     for(const [d,c] of Object.entries(db.records[e.id] || {})) if(d.startsWith(prefix)) counts[c] += dayFrac(e.id, d);
-    return {e, counts, total:ts.reduce((s,t) => s + counts[t.code] * t.value, 0)};
+    return {e, counts, total:ts.reduce((s,t) => s + counts[t.code] * t.value, 0), ot:otCounts(e.id, prefix)};
   });
 }
 function renderSummary(){
@@ -1116,19 +1221,32 @@ function renderSummary(){
   ts.forEach(t => {
     head.append(el('th', {className:'day'}, tag(t)));
   });
+  Object.entries(OT_TYPES).forEach(([k,o]) => head.append(el('th', {className:'day'}, el('span', {className:`otchip ot-${k}`, title:`${o.name}: ${o.desc}`}, 'OT', el('small', {textContent:o.label})))));
   head.append(el('th', {className:'total', textContent:'รวม'}));
   const body = el('tbody');
   const sum = Object.fromEntries(ts.map(t => [t.code,0]));
+  const otSum = {b:0, g:0, r:0, over:0};
   let grand = 0;
-  rows.forEach(({e,counts,total}) => {
+  rows.forEach(({e,counts,total,ot}) => {
     const tr = el('tr', {}, nameCell(e));
     ts.forEach(t => { sum[t.code] += counts[t.code]; tr.append(el('td', {className:'cell sum', textContent:counts[t.code] ? fmt(counts[t.code]) : ''})); });
+    ['b','g','r'].forEach(k => {
+      otSum[k] += ot[k];
+      const td = el('td', {className:'cell sum', textContent:ot[k] || ''});
+      if(k === 'g' && ot.over){ otSum.over += ot.over; td.append(el('small', {className:'overq', textContent:`เกิน ${ot.over}`})); }
+      tr.append(td);
+    });
     grand += total;
     tr.append(el('td', {className:'total', textContent:fmt(total)}));
     body.append(tr);
   });
   const foot = el('tr', {className:'foot'}, el('td', {className:'name', textContent:'รวมทั้งหมด'}));
   ts.forEach(t => foot.append(el('td', {className:'cell sum', textContent:fmt(sum[t.code])})));
+  ['b','g','r'].forEach(k => {
+    const td = el('td', {className:'cell sum', textContent:otSum[k]});
+    if(k === 'g' && otSum.over) td.append(el('small', {className:'overq', textContent:`เกิน ${otSum.over}`}));
+    foot.append(td);
+  });
   foot.append(el('td', {className:'total', textContent:fmt(grand)}));
   body.append(foot);
   wrap.append(el('table', {}, el('thead', {}, head), body));
@@ -1370,6 +1488,12 @@ function renderDash(){
   host.append(card('สรุปประเภทการลา 01–12', 'จำนวนวันที่บันทึกในแต่ละประเภท (แท่งประ = ลาตามแผน นับเป็น 0 ในยอดรวม)',
     hbar(typeTotals.map(({t, n}) => ({label:`${t.code} ${t.name}`, value:n, color:typeColor(t.code), dashed:t.value === 0, title:`${t.code} ${t.name}: ${fmt(n)} วัน`})), {labelW:170, labelMax:24})));
 
+  // 5.1) ออกโอที
+  const otTot = {b:0, g:0, r:0, over:0};
+  rows.forEach(r => { const c = otCounts(r.e.id, prefix); otTot.b += c.b; otTot.g += c.g; otTot.r += c.r; otTot.over += c.over; });
+  host.append(card('สรุปการออกโอที', `จำนวนครั้งที่ออกโอทีในช่วงนี้ แยกตามสี${otTot.over ? ` · เกินสิทธิ์สีเขียว ${otTot.over} ครั้ง` : ''}`,
+    hbar(Object.entries(OT_TYPES).map(([k,o]) => ({label:o.name, value:otTot[k], color:o.color, title:`${o.name} (${o.desc}): ${otTot[k]} ครั้ง`})), {labelW:170, labelMax:24})));
+
   // 6) ทำนาย
   host.append(predictionCard());
 }
@@ -1481,8 +1605,8 @@ const periodFile = () => $('period').value === 'year' ? String(curY) : monthPref
 $('csvSummary').onclick = () => {
   const ts = types();
   csv(`leave-summary-${periodFile()}.csv`, [
-    ['รหัสพนักงาน','ชื่อ', ...ts.map(t => `${t.code} ${t.name}`), 'รวม'],
-    ...summaryData().map(({e,counts,total}) => [e.code, e.name, ...ts.map(t => +fmt(counts[t.code])), +fmt(total)])
+    ['รหัสพนักงาน','ชื่อ', ...ts.map(t => `${t.code} ${t.name}`), 'รวม', 'ออกโอทีสีฟ้า', 'ออกโอทีสีเขียว', 'ออกโอทีสีเขียวเกินสิทธิ์', 'ออกโอทีสีแดง'],
+    ...summaryData().map(({e,counts,total,ot}) => [e.code, e.name, ...ts.map(t => +fmt(counts[t.code])), +fmt(total), ot.b, ot.g, ot.over, ot.r])
   ]);
 };
 $('csvDetail').onclick = () => {
@@ -1490,6 +1614,11 @@ $('csvDetail').onclick = () => {
   visibleEmps(prefix).forEach(e => {
     Object.entries(db.records[e.id] || {}).filter(([d]) => d.startsWith(prefix))
       .forEach(([d,c]) => rows.push([d, e.code, e.name, c, tm[c].name, partLabel(getPart(e.id, d)) || 'เต็มวัน', +fmt(tm[c].value * dayFrac(e.id, d)), getNote(e.id, d)]));
+  });
+  visibleEmps(prefix).forEach(e => {
+    const over = otOverSet(e.id);
+    Object.entries(db.ot[e.id] || {}).filter(([d]) => d.startsWith(prefix))
+      .forEach(([d,k]) => rows.push([d, e.code, e.name, 'OT', `${OT_TYPES[k].name} (${OT_TYPES[k].desc})`, '', '', over.has(d) ? 'เกินสิทธิ์' : '']));
   });
   rows.sort((a,b) => a[0].localeCompare(b[0]));
   csv(`leave-detail-${periodFile()}.csv`, [['วันที่','รหัสพนักงาน','ชื่อ','รหัสการลา','ประเภท','ระยะเวลา','ค่า','หมายเหตุ'], ...rows]);
@@ -1756,6 +1885,7 @@ function renderEmps(){
       delete db.records[e.id];
       delete db.notes[e.id];
       delete db.parts[e.id];
+      delete db.ot[e.id];
       done();
     }, {className:'danger'}));
     list.append(item);
@@ -1819,25 +1949,29 @@ function flatten(d){
       out[`R:${e.id}:${date}`] = JSON.stringify(part ? [...v, part] : v);
     }
   });
+  d.employees.forEach(e => {
+    for(const [date,k] of Object.entries((d.ot || {})[e.id] || {})) out[`O:${e.id}:${date}`] = JSON.stringify([k]);
+  });
   for(const [code,t] of Object.entries(d.types)) out[`T:${code}`] = JSON.stringify([t.name, t.value]);
   if(d.hpd && d.hpd !== 8) out['T:_hpd'] = JSON.stringify([d.hpd]);
   return out;
 }
 function materialize(items){
-  const data = {employees:[], records:{}, notes:{}, parts:{}, types:{}, hpd:8, lastBackup:db.lastBackup};
+  const data = {employees:[], records:{}, notes:{}, parts:{}, ot:{}, types:{}, hpd:8, lastBackup:db.lastBackup};
   const entries = Object.entries(items).filter(([,i]) => i[0]).map(([k,i]) => {
     try{ return [k.split(':'), JSON.parse(i[0])]; }catch(_){ return null; }
   }).filter(x => x && Array.isArray(x[1]));
   for(const [[kind,id],v] of entries){
     if(kind === 'E'){
       data.employees.push({id, name:String(v[0]), code:String(v[1]), active:!!v[2], order:Number(v[3]) || 0, shift:(v[4] === 'A' || v[4] === 'B') ? v[4] : ''});
-      data.records[id] = {}; data.notes[id] = {}; data.parts[id] = {};
+      data.records[id] = {}; data.notes[id] = {}; data.parts[id] = {}; data.ot[id] = {};
     }else if(kind === 'T'){
       if(id === '_hpd') data.hpd = Number(v[0]);
       else data.types[id] = {name:v[0], value:v[1]};
     }
   }
   for(const [[kind,id,date],v] of entries){
+    if(kind === 'O' && data.ot[id]) data.ot[id][date] = v[0];
     if(kind === 'R' && data.records[id]){ data.records[id][date] = v[0]; data.notes[id][date] = v[1]; if(v[2]) data.parts[id][date] = v[2]; }
   }
   data.employees.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
