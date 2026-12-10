@@ -33,8 +33,8 @@ button.quiet{background:transparent}
 button.quiet:hover{background:var(--soft);filter:none}
 button.danger{background:transparent;color:var(--danger)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-input[type=text],input[type=url],input[type=password],input[type=number],select,textarea{border:1px solid transparent;border-radius:12px;padding:10px 14px;min-height:var(--tap);background:var(--soft);min-width:0;font-size:16px}
-input[type=text]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
+input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],select,textarea{border:1px solid transparent;border-radius:12px;padding:10px 14px;min-height:var(--tap);background:var(--soft);min-width:0;font-size:16px}
+input[type=text]:focus,input[type=search]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 
 header{display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px 16px;min-height:60px}
@@ -118,7 +118,16 @@ nav svg{width:52px;height:30px;padding:4px 14px;border-radius:15px;fill:none;str
 .emp.off .who{color:var(--muted)}
 .emp .acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 14px}
 .empTools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.toolbar select.fShift,.toolbar select.fDept,.toolbar select.fSort{max-width:170px}
+.fGroup{display:flex;gap:8px;flex:none}
+.fGroup select{max-width:170px}
+@media (max-width:520px){
+  /* มือถือ: ช่องค้นหาเต็มแถว ตัวกรอง 3 ช่องแบ่งแถวเท่ากัน */
+  .toolbar .grow{flex:1 1 100%}
+  .fGroup{flex:1 1 100%}
+  .fGroup select{flex:1 1 0;max-width:none;padding:10px 8px;text-overflow:ellipsis}
+  .fNote{flex:1 1 100%}
+}
+@media (hover:none){.empChips button{min-height:40px;padding:6px 14px}}
 .toolbar select.active{border-color:var(--accent);color:var(--accent);font-weight:600}
 .fNote{color:var(--muted);font-size:13px}
 .empTools input{flex:1;min-width:140px}
@@ -253,8 +262,8 @@ button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 
 button.quiet{color:var(--ink)}
 button.danger{color:var(--danger)}
 :focus-visible{outline-color:var(--accent)}
-input[type=text],input[type=url],input[type=password],input[type=number],select,textarea{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(23,26,33,.03)}
-input[type=text]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],select,textarea{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(23,26,33,.03)}
+input[type=text]:focus,input[type=search]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 header{padding:calc(14px + env(safe-area-inset-top)) 14px 8px 20px}
 #monthLabel{font-size:26px;font-weight:700;letter-spacing:-.01em}
 .monthnav{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:2px;gap:0}
@@ -448,9 +457,7 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
   <section class="view on" id="v-record">
     <div class="toolbar">
       <input type="text" id="search" class="grow" placeholder="ค้นหาชื่อ" aria-label="ค้นหาพนักงาน">
-      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
-      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
-      <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
+      <div class="fGroup"><select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select><select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select><select class="fSort" aria-label="เรียงตาม"><option value="order">↕ ลำดับเดิม</option><option value="name">↕ ชื่อ ก–ฮ</option><option value="code">↕ รหัส</option><option value="shift">↕ กะ</option><option value="dept">↕ แผนก</option></select></div>
       <div class="seg" role="group" aria-label="มุมมอง"><button type="button" id="modeOv">ทั้งเดือน</button><button type="button" id="modeDt">รายวัน</button></div>
       <button type="button" class="quiet" id="printBtn" aria-label="พิมพ์ตารางลา"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>พิมพ์</button>
     </div>
@@ -465,9 +472,7 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <option value="month">รายเดือน</option>
         <option value="year">ทั้งปี</option>
       </select>
-      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
-      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
-      <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
+      <div class="fGroup"><select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select><select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select><select class="fSort" aria-label="เรียงตาม"><option value="order">↕ ลำดับเดิม</option><option value="name">↕ ชื่อ ก–ฮ</option><option value="code">↕ รหัส</option><option value="shift">↕ กะ</option><option value="dept">↕ แผนก</option></select></div>
       <button class="quiet" id="csvSummary">ส่งออกสรุป</button>
       <button class="quiet" id="csvDetail">ส่งออกรายวัน</button>
     </div>
@@ -481,8 +486,7 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <option value="year">ทั้งปี</option>
         <option value="all">ทุกช่วงเวลา</option>
       </select>
-      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
-      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <div class="fGroup"><select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select><select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select></div>
       <span class="fNote" id="dashFilterNote"></span>
     </div>
     <div class="scroll" id="dashWrap"></div>
@@ -505,11 +509,11 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <div class="empTools">
           <input type="search" id="empSearch" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาพนักงาน">
           <select id="empSort" class="fSort" aria-label="เรียงตาม">
-            <option value="order">เรียง: ลำดับที่ตั้งไว้</option>
-            <option value="name">เรียง: ชื่อ ก–ฮ</option>
-            <option value="code">เรียง: รหัส</option>
-            <option value="shift">เรียง: กะ</option>
-            <option value="dept">เรียง: แผนก</option>
+            <option value="order">↕ ลำดับเดิม</option>
+            <option value="name">↕ ชื่อ ก–ฮ</option>
+            <option value="code">↕ รหัส</option>
+            <option value="shift">↕ กะ</option>
+            <option value="dept">↕ แผนก</option>
           </select>
         </div>
         <div class="empChips" id="empShiftF"></div>
@@ -2261,6 +2265,17 @@ function renderAll(){
   else renderSettings();
   renderSyncStatus();
 }
+// หมุนจอ iPad/มือถือ หรือย่อขยายหน้าต่างบนคอม: คำนวณความกว้างคอลัมน์ชื่อใหม่
+let _rzT, _rzW = innerWidth;
+addEventListener('resize', () => {
+  clearTimeout(_rzT);
+  _rzT = setTimeout(() => {
+    if(Math.abs(innerWidth - _rzW) < 40) return; // ไม่สนใจตอนแถบที่อยู่/คีย์บอร์ดเลื่อน
+    _rzW = innerWidth;
+    if(document.querySelector('dialog[open]')) return;
+    if(view === 'record' || view === 'summary' || view === 'dash') renderAll();
+  }, 250);
+});
 function show(name){
   view = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
@@ -2282,6 +2297,19 @@ $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 $('goToday').onclick = () => { const t = new Date(); goMonth(t.getFullYear(), t.getMonth()); };
 $('monthPick').onclick = ev => { try{ ev.target.showPicker(); }catch(_){} };
+if($('monthPick').type !== 'month'){
+  // เบราว์เซอร์ไม่รองรับ input เดือน: ซ่อนช่องที่มองไม่เห็น แล้วให้แตะหัวเดือนเพื่อพิมพ์เดือนแทน
+  $('monthPick').style.display = 'none';
+  $('monthLabel').style.cursor = 'pointer';
+  $('monthLabel').onclick = () => {
+    const v = prompt('ไปที่เดือน (ปี ค.ศ.-เดือน เช่น 2026-12)', monthPrefix());
+    if(v === null) return;
+    const m = /^(\d{4})-(\d{1,2})$/.exec(v.trim());
+    if(!m || +m[2] < 1 || +m[2] > 12){ alert('รูปแบบไม่ถูกต้อง ใช้ เช่น 2026-12'); return; }
+    $('monthPick').value = `${m[1]}-${m[2].padStart(2, '0')}`;
+    $('monthPick').onchange({target:$('monthPick')});
+  };
+}
 $('monthPick').onchange = ev => {
   if(!/^\d{4}-\d{2}$/.test(ev.target.value)) return;
   const [y,m] = ev.target.value.split('-').map(Number);
