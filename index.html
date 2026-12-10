@@ -118,6 +118,9 @@ nav svg{width:52px;height:30px;padding:4px 14px;border-radius:15px;fill:none;str
 .emp.off .who{color:var(--muted)}
 .emp .acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 14px}
 .empTools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.toolbar select.fShift,.toolbar select.fDept,.toolbar select.fSort{max-width:170px}
+.toolbar select.active{border-color:var(--accent);color:var(--accent);font-weight:600}
+.fNote{color:var(--muted);font-size:13px}
 .empTools input{flex:1;min-width:140px}
 .empChips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
 .empChips button{padding:6px 12px;border-radius:999px;font-size:13px;min-height:32px}
@@ -445,6 +448,9 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
   <section class="view on" id="v-record">
     <div class="toolbar">
       <input type="text" id="search" class="grow" placeholder="ค้นหาชื่อ" aria-label="ค้นหาพนักงาน">
+      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
+      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
       <div class="seg" role="group" aria-label="มุมมอง"><button type="button" id="modeOv">ทั้งเดือน</button><button type="button" id="modeDt">รายวัน</button></div>
       <button type="button" class="quiet" id="printBtn" aria-label="พิมพ์ตารางลา"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>พิมพ์</button>
     </div>
@@ -459,6 +465,9 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <option value="month">รายเดือน</option>
         <option value="year">ทั้งปี</option>
       </select>
+      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
+      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
       <button class="quiet" id="csvSummary">ส่งออกสรุป</button>
       <button class="quiet" id="csvDetail">ส่งออกรายวัน</button>
     </div>
@@ -472,6 +481,9 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <option value="year">ทั้งปี</option>
         <option value="all">ทุกช่วงเวลา</option>
       </select>
+      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
+      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <span class="fNote" id="dashFilterNote"></span>
     </div>
     <div class="scroll" id="dashWrap"></div>
   </section>
@@ -492,7 +504,7 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <h2>รายชื่อ <span id="empCount"></span></h2>
         <div class="empTools">
           <input type="search" id="empSearch" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาพนักงาน">
-          <select id="empSort" aria-label="เรียงตาม">
+          <select id="empSort" class="fSort" aria-label="เรียงตาม">
             <option value="order">เรียง: ลำดับที่ตั้งไว้</option>
             <option value="name">เรียง: ชื่อ ก–ฮ</option>
             <option value="code">เรียง: รหัส</option>
@@ -682,6 +694,30 @@ function validPart(p){
 }
 
 const DEPTS = ['SOP', 'SWP', 'VBA', 'VOP'];
+// ตัวกรอง / การเรียงรายชื่อ ใช้ร่วมกันทุกหน้า (จำค่าไว้ในเครื่อง)
+const VIEW_KEY = 'leaveViewFilter';
+const empView = (() => {
+  const v = {q:'', sort:'order', shift:'*', dept:'*'};
+  try{ Object.assign(v, JSON.parse(localStorage.getItem(VIEW_KEY)) || {}, {q:''}); }catch(_){}
+  if(!['*', 'A', 'B', ''].includes(v.shift)) v.shift = '*';
+  if(v.dept !== '*' && v.dept !== '' && !DEPTS.includes(v.dept)) v.dept = '*';
+  if(!['order', 'name', 'code', 'shift', 'dept'].includes(v.sort)) v.sort = 'order';
+  return v;
+})();
+const saveView = () => { try{ localStorage.setItem(VIEW_KEY, JSON.stringify({sort:empView.sort, shift:empView.shift, dept:empView.dept})); }catch(_){} };
+const passFilter = e => (empView.shift === '*' || (e.shift || '') === empView.shift) && (empView.dept === '*' || (e.dept || '') === empView.dept);
+const filtering = () => empView.shift !== '*' || empView.dept !== '*';
+function empCompare(a, b){
+  const th = (x, y) => String(x).localeCompare(String(y), 'th', {numeric:true});
+  const blankLast = (x, y) => (x ? 0 : 1) - (y ? 0 : 1) || th(x, y);
+  switch(empView.sort){
+    case 'name': return th(a.name, b.name);
+    case 'code': return blankLast(a.code, b.code) || th(a.name, b.name);
+    case 'shift': return blankLast(a.shift, b.shift) || a.order - b.order;
+    case 'dept': return blankLast(a.dept, b.dept) || a.order - b.order;
+    default: return 0; // ลำดับที่ตั้งไว้ (ตามลำดับใน db.employees)
+  }
+}
 const empSub = (e, offText) => [e.code, e.shift ? 'กะ ' + e.shift : '', e.dept || '', e.active ? '' : offText].filter(Boolean).join(' ');
 
 // ตรวจและทำความสะอาดข้อมูลที่อ่านเข้ามา (ใช้ทั้งตอนเปิดแอปและกู้คืน)
@@ -776,7 +812,7 @@ const periodOf = () => view === 'dash' ? $('dperiod').value : $('period').value;
 const periodPrefix = () => { const p = periodOf(); return p === 'year' ? `${curY}-` : p === 'all' ? '' : monthPrefix(); };
 
 // พนักงานที่ต้องแสดง = ยังใช้งานอยู่ หรือ มีบันทึกในช่วงที่ดู
-const visibleEmps = prefix => db.employees.filter(e => e.active || Object.keys(db.records[e.id] || {}).some(k => k.startsWith(prefix)) || Object.keys(db.ot[e.id] || {}).some(k => k.startsWith(prefix)));
+const visibleEmps = prefix => db.employees.filter(e => passFilter(e) && (e.active || Object.keys(db.records[e.id] || {}).some(k => k.startsWith(prefix)) || Object.keys(db.ot[e.id] || {}).some(k => k.startsWith(prefix)))).sort(empCompare);
 
 function el(tag, props, ...kids){
   const n = document.createElement(tag);
@@ -948,7 +984,8 @@ function renderGrid(){
   const keep = [wrap.scrollLeft, wrap.scrollTop];
   wrap.textContent = '';
   if(!list.length){
-    wrap.append(emptyBox(all.length ? 'ไม่พบชื่อที่ค้นหา' : 'ยังไม่มีรายชื่อพนักงาน', !all.length));
+    const none = !db.employees.length;
+    wrap.append(emptyBox(none ? 'ยังไม่มีรายชื่อพนักงาน' : all.length ? 'ไม่พบชื่อที่ค้นหา' : 'ไม่มีพนักงานในกะ/แผนกที่เลือก', none));
     return;
   }
   if(gridMode === 'ov'){ fitNames(wrap, list, {weight:600, size:15, pad:16, sub:false}); renderOverview(wrap, list); wrap.scrollLeft = 0; wrap.scrollTop = keep[1]; return; }
@@ -1237,7 +1274,7 @@ function summaryData(){
 function renderSummary(){
   const wrap = $('summaryWrap'), rows = summaryData(), ts = types();
   wrap.textContent = '';
-  if(!rows.length){ wrap.append(emptyBox('ยังไม่มีรายชื่อพนักงาน', true)); return; }
+  if(!rows.length){ const none = !db.employees.length; wrap.append(emptyBox(none ? 'ยังไม่มีรายชื่อพนักงาน' : 'ไม่มีพนักงานในกะ/แผนกที่เลือก', none)); return; }
   fitNames(wrap, rows.map(r => r.e));
   const head = el('tr', {}, el('th', {className:'name', textContent:'พนักงาน'}));
   ts.forEach(t => {
@@ -1536,7 +1573,7 @@ function predictLeave(horizon = 30){
   const daily = Array.from({length:horizon}, () => ({known:0, exp:0, who:[]}));
   const people = []; let short = 0;
   for(const e of db.employees){
-    if(!e.active) continue;
+    if(!e.active || !passFilter(e)) continue;
     const rec = db.records[e.id] || {};
     for(const d of Object.keys(rec)){ const i = dayDiff(today, parseIso(d)); if(i >= 1 && i <= horizon){ daily[i-1].known++; daily[i-1].who.push({e, p:1, known:true}); } }
     const days = Object.entries(rec).filter(([, c]) => PREDICT_CODES.has(c)).map(([d]) => parseIso(d)).filter(d => d >= winStart && d <= today).sort((a, b) => a - b);
@@ -1854,28 +1891,25 @@ $('addForm').onsubmit = ev => {
 };
 let openEmp = null; // รายชื่อที่กำลังเปิดเมนูอยู่
 /* ---------- ค้นหา / เรียง / กรอง รายชื่อ ---------- */
-const empView = {q:'', sort:'order', shift:'*', dept:'*'};
 $('empSearch').oninput = ev => { empView.q = ev.target.value.trim().toLowerCase(); renderEmps(); };
-$('empSort').onchange = ev => { empView.sort = ev.target.value; renderEmps(); };
+// ตั้งค่าตัวกรองจากที่ใดก็ได้ แล้ววาดหน้าปัจจุบันใหม่
+function setFilter(key, val){ empView[key] = val; saveView(); renderAll(); }
+function syncFilterUI(){
+  document.querySelectorAll('select.fShift').forEach(x => { x.value = empView.shift; x.classList.toggle('active', empView.shift !== '*'); });
+  document.querySelectorAll('select.fDept').forEach(x => { x.value = empView.dept; x.classList.toggle('active', empView.dept !== '*'); });
+  document.querySelectorAll('select.fSort').forEach(x => { x.value = empView.sort; x.classList.toggle('active', empView.sort !== 'order'); });
+}
+document.querySelectorAll('select.fShift').forEach(x => x.onchange = () => setFilter('shift', x.value));
+document.querySelectorAll('select.fDept').forEach(x => x.onchange = () => setFilter('dept', x.value));
+document.querySelectorAll('select.fSort').forEach(x => x.onchange = () => setFilter('sort', x.value));
 function empChips(host, key, label, opts){
   host.textContent = '';
   host.append(el('span', {textContent:label}));
   opts.forEach(([v, text]) => {
     const n = v === '*' ? db.employees.filter(e => e.active).length : db.employees.filter(e => e.active && (e[key] || '') === v).length;
     host.append(el('button', {type:'button', className:empView[key] === v ? 'on' : '', textContent:`${text} (${n})`,
-      onclick:() => { empView[key] = v; renderEmps(); }}));
+      onclick:() => setFilter(key, v)}));
   });
-}
-function empCompare(a, b){
-  const th = (x, y) => String(x).localeCompare(String(y), 'th', {numeric:true});
-  const blankLast = (x, y) => (x ? 0 : 1) - (y ? 0 : 1) || th(x, y);
-  switch(empView.sort){
-    case 'name': return th(a.name, b.name);
-    case 'code': return blankLast(a.code, b.code) || th(a.name, b.name);
-    case 'shift': return blankLast(a.shift, b.shift) || a.order - b.order;
-    case 'dept': return blankLast(a.dept, b.dept) || a.order - b.order;
-    default: return 0; // ลำดับที่ตั้งไว้ (ตามลำดับใน db.employees)
-  }
 }
 function renderEmps(){
   $('empCount').textContent = `${db.employees.filter(e => e.active).length} คน`;
@@ -2218,7 +2252,8 @@ function renderHeader(){
   $('monthPick').value = monthPrefix();
 }
 function renderAll(){
-  renderHeader(); renderLegend();
+  renderHeader(); renderLegend(); syncFilterUI();
+  $('dashFilterNote').textContent = filtering() ? 'แสดงเฉพาะ ' + [empView.shift === '*' ? '' : (empView.shift ? 'กะ ' + empView.shift : 'ไม่ระบุกะ'), empView.dept === '*' ? '' : (empView.dept || 'ไม่ระบุแผนก')].filter(Boolean).join(' · ') : '';
   if(view === 'record') renderGrid();
   else if(view === 'summary') renderSummary();
   else if(view === 'dash') renderDash();
