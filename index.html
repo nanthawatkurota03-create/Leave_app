@@ -117,6 +117,12 @@ nav svg{width:52px;height:30px;padding:4px 14px;border-radius:15px;fill:none;str
 .emp .who small{display:block;color:var(--muted);font-size:13px}
 .emp.off .who{color:var(--muted)}
 .emp .acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 14px}
+.empTools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.empTools input{flex:1;min-width:140px}
+.empChips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.empChips button{padding:6px 12px;border-radius:999px;font-size:13px;min-height:32px}
+.empChips button.on{background:var(--accent,#2f6fbf);color:#fff;border-color:transparent}
+.empChips span{align-self:center;color:var(--muted);font-size:12px;min-width:34px}
 .emp .acts button{font-size:15px;min-width:var(--tap)}
 
 .typeRow{display:grid;grid-template-columns:44px 1fr 84px;gap:8px;align-items:center;margin-bottom:8px}
@@ -478,11 +484,24 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
           <input type="text" id="newCode" placeholder="รหัส (ไม่บังคับ)" aria-label="รหัสพนักงาน" style="width:116px">
           <input type="text" id="newName" placeholder="ชื่อ-นามสกุล" aria-label="ชื่อ-นามสกุล" style="flex:1;min-width:140px" required>
           <select id="newShift" aria-label="กะ"><option value="">ไม่ระบุกะ</option><option value="A">กะ A</option><option value="B">กะ B</option></select>
+          <select id="newDept" aria-label="แผนก"><option value="">ไม่ระบุแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option></select>
           <button class="primary" type="submit">เพิ่ม</button>
         </div>
       </form>
       <div class="block">
         <h2>รายชื่อ <span id="empCount"></span></h2>
+        <div class="empTools">
+          <input type="search" id="empSearch" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาพนักงาน">
+          <select id="empSort" aria-label="เรียงตาม">
+            <option value="order">เรียง: ลำดับที่ตั้งไว้</option>
+            <option value="name">เรียง: ชื่อ ก–ฮ</option>
+            <option value="code">เรียง: รหัส</option>
+            <option value="shift">เรียง: กะ</option>
+            <option value="dept">เรียง: แผนก</option>
+          </select>
+        </div>
+        <div class="empChips" id="empShiftF"></div>
+        <div class="empChips" id="empDeptF"></div>
         <div id="empList"></div>
         <p style="margin:14px 0 0">“นำออก” ซ่อนชื่อแต่เก็บประวัติ และยังแสดงในเดือนที่มีบันทึก ส่วน “ลบถาวร” ลบทั้งชื่อและประวัติ</p>
       </div>
@@ -662,6 +681,9 @@ function validPart(p){
   return !!m && +m[1] > 0 && +m[1] <= 24;
 }
 
+const DEPTS = ['SOP', 'SWP', 'VBA', 'VOP'];
+const empSub = (e, offText) => [e.code, e.shift ? 'กะ ' + e.shift : '', e.dept || '', e.active ? '' : offText].filter(Boolean).join(' ');
+
 // ตรวจและทำความสะอาดข้อมูลที่อ่านเข้ามา (ใช้ทั้งตอนเปิดแอปและกู้คืน)
 function normalize(d){
   if(!d || !Array.isArray(d.employees) || typeof d.records !== 'object' || !d.records) throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
@@ -670,7 +692,7 @@ function normalize(d){
   for(const e of d.employees){
     if(!e || typeof e.id !== 'string' || typeof e.name !== 'string' || ids.has(e.id)) throw new Error('ข้อมูลพนักงานไม่ถูกต้อง');
     ids.add(e.id);
-    out.employees.push({id:e.id, name:e.name, code:String(e.code || ''), active:e.active !== false, order:Number.isFinite(e.order) ? e.order : out.employees.length, shift:(e.shift === 'A' || e.shift === 'B') ? e.shift : ''});
+    out.employees.push({id:e.id, name:e.name, code:String(e.code || ''), active:e.active !== false, order:Number.isFinite(e.order) ? e.order : out.employees.length, shift:(e.shift === 'A' || e.shift === 'B') ? e.shift : '', dept:DEPTS.includes(e.dept) ? e.dept : ''});
     const src = Object.prototype.hasOwnProperty.call(d.records, e.id) ? d.records[e.id] : {};
     const rec = {};
     for(const [date,code] of Object.entries(src || {})){
@@ -838,7 +860,7 @@ function fitNames(wrap, list, {weight = 400, size = 16, pad = 26, sub = true} = 
   list.forEach(e => {
     w = Math.max(w, textW(e.name, `${weight} ${size}px ${fam}`));
     if(sub){
-      const s = [e.code, e.shift ? 'กะ ' + e.shift : '', e.active ? '' : 'ออกแล้ว'].filter(Boolean).join(' ');
+      const s = empSub(e, 'ออกแล้ว');
       if(s) w = Math.max(w, textW(s, `400 12px ${fam}`));
     }
   });
@@ -851,7 +873,7 @@ function tag(t){ const s = el('span', {className:'tag', textContent:t.code, titl
 function nameCell(e){
   const td = el('td', {className:'name', title:e.name});
   td.append(e.name);
-  const sub = [e.code, e.shift ? 'กะ ' + e.shift : '', e.active ? '' : 'ออกแล้ว'].filter(Boolean).join(' ');
+  const sub = empSub(e, 'ออกแล้ว');
   if(sub) td.append(el('small', {textContent:sub}));
   return td;
 }
@@ -1823,7 +1845,7 @@ $('addForm').onsubmit = ev => {
   if(db.employees.some(e => e.active && e.name === name && e.code === code) && !confirm('มีชื่อนี้อยู่แล้ว ต้องการเพิ่มซ้ำไหม')) return;
   const id = newId();
   const order = db.employees.reduce((m,e) => Math.max(m, e.order), -1) + 1;
-  db.employees.push({id, name, code, active:true, order, shift:$('newShift').value});
+  db.employees.push({id, name, code, active:true, order, shift:$('newShift').value, dept:$('newDept').value});
   db.records[id] = {};
   save(); renderEmps();
   $('newName').value = ''; $('newCode').value = ''; $('newName').focus();
@@ -1831,16 +1853,50 @@ $('addForm').onsubmit = ev => {
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 };
 let openEmp = null; // รายชื่อที่กำลังเปิดเมนูอยู่
+/* ---------- ค้นหา / เรียง / กรอง รายชื่อ ---------- */
+const empView = {q:'', sort:'order', shift:'*', dept:'*'};
+$('empSearch').oninput = ev => { empView.q = ev.target.value.trim().toLowerCase(); renderEmps(); };
+$('empSort').onchange = ev => { empView.sort = ev.target.value; renderEmps(); };
+function empChips(host, key, label, opts){
+  host.textContent = '';
+  host.append(el('span', {textContent:label}));
+  opts.forEach(([v, text]) => {
+    const n = v === '*' ? db.employees.filter(e => e.active).length : db.employees.filter(e => e.active && (e[key] || '') === v).length;
+    host.append(el('button', {type:'button', className:empView[key] === v ? 'on' : '', textContent:`${text} (${n})`,
+      onclick:() => { empView[key] = v; renderEmps(); }}));
+  });
+}
+function empCompare(a, b){
+  const th = (x, y) => String(x).localeCompare(String(y), 'th', {numeric:true});
+  const blankLast = (x, y) => (x ? 0 : 1) - (y ? 0 : 1) || th(x, y);
+  switch(empView.sort){
+    case 'name': return th(a.name, b.name);
+    case 'code': return blankLast(a.code, b.code) || th(a.name, b.name);
+    case 'shift': return blankLast(a.shift, b.shift) || a.order - b.order;
+    case 'dept': return blankLast(a.dept, b.dept) || a.order - b.order;
+    default: return 0; // ลำดับที่ตั้งไว้ (ตามลำดับใน db.employees)
+  }
+}
 function renderEmps(){
   $('empCount').textContent = `${db.employees.filter(e => e.active).length} คน`;
+  empChips($('empShiftF'), 'shift', 'กะ', [['*', 'ทั้งหมด'], ['A', 'A'], ['B', 'B'], ['', 'ไม่ระบุ']]);
+  empChips($('empDeptF'), 'dept', 'แผนก', [['*', 'ทั้งหมด'], ...DEPTS.map(d => [d, d]), ['', 'ไม่ระบุ']]);
   const list = $('empList');
   list.textContent = '';
   if(!db.employees.length){ list.append(emptyBox('ยังไม่มีรายชื่อพนักงาน')); return; }
   const done = () => { save(); renderEmps(); };
-  const sorted = [...db.employees].sort((a,b) => b.active - a.active);
+  // ปุ่ม ↑↓ ใช้ได้เฉพาะตอนเรียงตามลำดับที่ตั้งไว้และไม่ได้กรอง
+  const canMove = empView.sort === 'order' && empView.shift === '*' && empView.dept === '*' && !empView.q;
+  const sorted = [...db.employees]
+    .filter(e => (empView.shift === '*' || (e.shift || '') === empView.shift)
+      && (empView.dept === '*' || (e.dept || '') === empView.dept)
+      && (!empView.q || e.name.toLowerCase().includes(empView.q) || String(e.code).toLowerCase().includes(empView.q)))
+    .sort((a,b) => b.active - a.active || empCompare(a, b));
+  if(!sorted.length){ list.append(el('div', {className:'empty'}, el('div', {textContent:'ไม่พบรายชื่อตามที่กรอง'}))); return; }
+  if(!canMove) $('empCount').textContent += ` · แสดง ${sorted.filter(e => e.active).length} คน`;
   sorted.forEach((e, i) => {
     const btn = (text, onclick, props) => el('button', {type:'button', textContent:text, onclick, ...props});
-    const sub = [e.code, e.shift ? 'กะ ' + e.shift : '', e.active ? '' : 'นำออกแล้ว'].filter(Boolean).join(' ');
+    const sub = empSub(e, 'นำออกแล้ว');
     const who = el('div', {className:'who'}, e.name, el('small', {textContent:sub}));
     const row = el('div', {className:'acts'});
     const item = el('details', {className:'emp' + (e.active ? '' : ' off'), open:openEmp === e.id}, el('summary', {}, who), row);
@@ -1855,7 +1911,7 @@ function renderEmps(){
       [e.order, other.order] = [other.order, e.order];
       done();
     };
-    if(e.active){
+    if(e.active && canMove){
       const up = sorted[i-1], down = sorted[i+1];
       row.append(
         btn('↑ ขึ้น', () => swap(up), {disabled:!up}),
@@ -1863,6 +1919,7 @@ function renderEmps(){
       );
     }
     row.append(btn('กะ: ' + (e.shift || 'ไม่ระบุ'), () => { e.shift = e.shift === 'A' ? 'B' : e.shift === 'B' ? '' : 'A'; done(); }));
+    row.append(btn('แผนก: ' + (e.dept || 'ไม่ระบุ'), () => { const i = DEPTS.indexOf(e.dept); e.dept = i === DEPTS.length - 1 ? '' : DEPTS[i + 1]; done(); }));
     row.append(btn('แก้ไข', () => {
       const name = prompt('ชื่อ-นามสกุล', e.name);
       if(name === null || !name.trim()) return;
@@ -1941,7 +1998,7 @@ $('restoreFile').onchange = async ev => {
 function flatten(d){
   const out = {};
   d.employees.forEach(e => {
-    out[`E:${e.id}`] = JSON.stringify([e.name, e.code, e.active ? 1 : 0, e.order, e.shift || '']);
+    out[`E:${e.id}`] = JSON.stringify([e.name, e.code, e.active ? 1 : 0, e.order, e.shift || '', e.dept || '']);
     for(const [date,code] of Object.entries(d.records[e.id] || {})){
       // ค่าตัวที่ 3 (ระยะเวลา) ใส่เฉพาะวันที่ลาไม่เต็มวัน เพื่อให้ข้อมูลเดิมในชีตไม่เปลี่ยน
       const part = ((d.parts || {})[e.id] || {})[date] || '';
@@ -1963,7 +2020,7 @@ function materialize(items){
   }).filter(x => x && Array.isArray(x[1]));
   for(const [[kind,id],v] of entries){
     if(kind === 'E'){
-      data.employees.push({id, name:String(v[0]), code:String(v[1]), active:!!v[2], order:Number(v[3]) || 0, shift:(v[4] === 'A' || v[4] === 'B') ? v[4] : ''});
+      data.employees.push({id, name:String(v[0]), code:String(v[1]), active:!!v[2], order:Number(v[3]) || 0, shift:(v[4] === 'A' || v[4] === 'B') ? v[4] : '', dept:DEPTS.includes(v[5]) ? v[5] : ''});
       data.records[id] = {}; data.notes[id] = {}; data.parts[id] = {}; data.ot[id] = {};
     }else if(kind === 'T'){
       if(id === '_hpd') data.hpd = Number(v[0]);
