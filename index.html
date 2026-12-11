@@ -33,8 +33,8 @@ button.quiet{background:transparent}
 button.quiet:hover{background:var(--soft);filter:none}
 button.danger{background:transparent;color:var(--danger)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],select,textarea{border:1px solid transparent;border-radius:12px;padding:10px 14px;min-height:var(--tap);background:var(--soft);min-width:0;font-size:16px}
-input[type=text]:focus,input[type=search]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
+input[type=text],input[type=url],input[type=password],input[type=number],select,textarea{border:1px solid transparent;border-radius:12px;padding:10px 14px;min-height:var(--tap);background:var(--soft);min-width:0;font-size:16px}
+input[type=text]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 
 header{display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px 16px;min-height:60px}
@@ -118,16 +118,7 @@ nav svg{width:52px;height:30px;padding:4px 14px;border-radius:15px;fill:none;str
 .emp.off .who{color:var(--muted)}
 .emp .acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 14px}
 .empTools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.fGroup{display:flex;gap:8px;flex:none}
-.fGroup select{max-width:170px}
-@media (max-width:520px){
-  /* มือถือ: ช่องค้นหาเต็มแถว ตัวกรอง 3 ช่องแบ่งแถวเท่ากัน */
-  .toolbar .grow{flex:1 1 100%}
-  .fGroup{flex:1 1 100%}
-  .fGroup select{flex:1 1 0;max-width:none;padding:10px 8px;text-overflow:ellipsis}
-  .fNote{flex:1 1 100%}
-}
-@media (hover:none){.empChips button{min-height:40px;padding:6px 14px}}
+.toolbar select.fShift,.toolbar select.fDept,.toolbar select.fSort{max-width:170px}
 .toolbar select.active{border-color:var(--accent);color:var(--accent);font-weight:600}
 .fNote{color:var(--muted);font-size:13px}
 .empTools input{flex:1;min-width:140px}
@@ -262,8 +253,8 @@ button.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 
 button.quiet{color:var(--ink)}
 button.danger{color:var(--danger)}
 :focus-visible{outline-color:var(--accent)}
-input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],select,textarea{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(23,26,33,.03)}
-input[type=text]:focus,input[type=search]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=text],input[type=url],input[type=password],input[type=number],select,textarea{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(23,26,33,.03)}
+input[type=text]:focus,input[type=url]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 header{padding:calc(14px + env(safe-area-inset-top)) 14px 8px 20px}
 #monthLabel{font-size:26px;font-weight:700;letter-spacing:-.01em}
 .monthnav{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:2px;gap:0}
@@ -380,6 +371,9 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
 .overq{display:block;color:#c23f3a;font-size:11px;font-weight:600;line-height:1.1}
 .ots{margin:16px 0 4px}
 .ots h4{margin:0 0 8px;font-size:15px;font-weight:600}
+.ots .otnote{display:block;margin-top:10px}
+.ots .otnote span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.ots .otnote textarea{display:block;width:100%;resize:none;min-height:60px;font-size:16px}
 .ots .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ots button{min-height:54px;padding:6px 4px;font-size:13px;line-height:1.25;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ots button b{font-size:15px;font-weight:600}
@@ -457,7 +451,9 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
   <section class="view on" id="v-record">
     <div class="toolbar">
       <input type="text" id="search" class="grow" placeholder="ค้นหาชื่อ" aria-label="ค้นหาพนักงาน">
-      <div class="fGroup"><select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select><select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select><select class="fSort" aria-label="เรียงตาม"><option value="order">↕ ลำดับเดิม</option><option value="name">↕ ชื่อ ก–ฮ</option><option value="code">↕ รหัส</option><option value="shift">↕ กะ</option><option value="dept">↕ แผนก</option></select></div>
+      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
+      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
       <div class="seg" role="group" aria-label="มุมมอง"><button type="button" id="modeOv">ทั้งเดือน</button><button type="button" id="modeDt">รายวัน</button></div>
       <button type="button" class="quiet" id="printBtn" aria-label="พิมพ์ตารางลา"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>พิมพ์</button>
     </div>
@@ -472,7 +468,9 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <option value="month">รายเดือน</option>
         <option value="year">ทั้งปี</option>
       </select>
-      <div class="fGroup"><select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select><select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select><select class="fSort" aria-label="เรียงตาม"><option value="order">↕ ลำดับเดิม</option><option value="name">↕ ชื่อ ก–ฮ</option><option value="code">↕ รหัส</option><option value="shift">↕ กะ</option><option value="dept">↕ แผนก</option></select></div>
+      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
+      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
       <button class="quiet" id="csvSummary">ส่งออกสรุป</button>
       <button class="quiet" id="csvDetail">ส่งออกรายวัน</button>
     </div>
@@ -486,7 +484,8 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <option value="year">ทั้งปี</option>
         <option value="all">ทุกช่วงเวลา</option>
       </select>
-      <div class="fGroup"><select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select><select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select></div>
+      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
+      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
       <span class="fNote" id="dashFilterNote"></span>
     </div>
     <div class="scroll" id="dashWrap"></div>
@@ -509,11 +508,11 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <div class="empTools">
           <input type="search" id="empSearch" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาพนักงาน">
           <select id="empSort" class="fSort" aria-label="เรียงตาม">
-            <option value="order">↕ ลำดับเดิม</option>
-            <option value="name">↕ ชื่อ ก–ฮ</option>
-            <option value="code">↕ รหัส</option>
-            <option value="shift">↕ กะ</option>
-            <option value="dept">↕ แผนก</option>
+            <option value="order">เรียง: ลำดับที่ตั้งไว้</option>
+            <option value="name">เรียง: ชื่อ ก–ฮ</option>
+            <option value="code">เรียง: รหัส</option>
+            <option value="shift">เรียง: กะ</option>
+            <option value="dept">เรียง: แผนก</option>
           </select>
         </div>
         <div class="empChips" id="empShiftF"></div>
@@ -617,11 +616,14 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
         <button type="button" class="ot-r" data-k="r"><b>แดง</b><span>นอกแผน</span></button>
         <button type="button" data-k=""><b>ล้าง</b><span>ไม่ออก</span></button>
       </div>
+      <label class="otnote"><span>เหตุผลในการออกโอที</span>
+        <textarea id="pOtNote" rows="2" maxlength="500" placeholder="เช่น งานหมด / ไปธุระ / ไม่สบาย"></textarea>
+      </label>
       <small id="pOtHint"></small>
     </div>
     <label class="note"><span class="sr">หมายเหตุ</span>
       <textarea id="pNote" rows="2" maxlength="500" placeholder="หมายเหตุ เช่น เหตุผลการลา"></textarea>
-      <small>พิมพ์แล้วกดรหัสการลา หรือกด “บันทึกหมายเหตุ”</small>
+      <small>พิมพ์แล้วกดรหัสการลา / สีโอที หรือกด “บันทึกหมายเหตุ” (บันทึกเหตุผลโอทีให้ด้วย)</small>
     </label>
     <div class="range">
       <label>ลาต่อเนื่อง (วัน)<input type="number" id="pDays" min="1" max="366" value="1" inputmode="numeric"></label>
@@ -689,7 +691,7 @@ function forgetSyncState(){
 /* ---------- ข้อมูล ---------- */
 /* parts[empId][date] = ระยะเวลาของวันนั้น (ไม่มี = เต็มวัน): 'am' ครึ่งเช้า, 'pm' ครึ่งบ่าย, 'h3.5' = 3.5 ชั่วโมง
    hpd = ชั่วโมงทำงานต่อวัน ใช้แปลงรายชั่วโมงเป็นวัน */
-const blank = () => ({version:1, employees:[], records:{}, notes:{}, parts:{}, ot:{}, types:{}, hpd:8, lastBackup:null});
+const blank = () => ({version:1, employees:[], records:{}, notes:{}, parts:{}, ot:{}, otNotes:{}, types:{}, hpd:8, lastBackup:null});
 function validOt(k){ return k === 'b' || k === 'g' || k === 'r'; }
 function validPart(p){
   if(p === 'am' || p === 'pm') return true;
@@ -748,6 +750,11 @@ function normalize(d){
     const srcOt = d.ot && Object.prototype.hasOwnProperty.call(d.ot, e.id) ? d.ot[e.id] : {};
     for(const [date,k] of Object.entries(srcOt || {})){
       if(/^\d{4}-\d{2}-\d{2}$/.test(date) && validOt(k)) out.ot[e.id][date] = k;
+    }
+    out.otNotes[e.id] = {};
+    const srcOtNotes = d.otNotes && Object.prototype.hasOwnProperty.call(d.otNotes, e.id) ? d.otNotes[e.id] : {};
+    for(const [date,text] of Object.entries(srcOtNotes || {})){
+      if(out.ot[e.id][date] && typeof text === 'string' && text) out.otNotes[e.id][date] = text.slice(0,500);
     }
     out.parts[e.id] = {};
     const srcParts = d.parts && Object.prototype.hasOwnProperty.call(d.parts, e.id) ? d.parts[e.id] : {};
@@ -864,10 +871,18 @@ const OT_TYPES = {
   r:{label:'แดง', name:'ออกโอที สีแดง', desc:'ออกนอกแผนผลิต กระทบการผลิต', color:'#d03a36'}
 };
 const getOt = (empId, date) => (db.ot[empId] || {})[date] || '';
-function setOt(empId, date, kind){
+// db.otNotes[empId][date] = เหตุผลในการออกโอที (มีได้เฉพาะวันที่ออกโอที)
+const getOtNote = (empId, date) => ((db.otNotes || {})[empId] || {})[date] || '';
+// note = undefined หมายถึงคงเหตุผลเดิมไว้, '' หมายถึงลบ
+function setOt(empId, date, kind, note){
   const m = db.ot[empId] || (db.ot[empId] = {});
+  db.otNotes = db.otNotes || {};
+  const n = db.otNotes[empId] || (db.otNotes[empId] = {});
   if(kind) m[date] = kind; else delete m[date];
+  if(!kind || note === '') delete n[date];
+  else if(note !== undefined) n[date] = String(note).slice(0,500);
 }
+const otNoteLine = (empId, date) => { const n = getOtNote(empId, date); return n ? `\nเหตุผลออกโอที: ${n}` : ''; };
 function otWeekStart(date){ const d = parseIso(date); return iso(addDays(d, -((d.getDay() + 6) % 7))); }
 // วันที่ออกโอทีสีเขียวที่เกินสิทธิ์ (ครั้งที่ 2 ขึ้นไปของสัปดาห์เดียวกัน)
 function otOverSet(empId){
@@ -963,7 +978,7 @@ function renderOverview(wrap, list){
         td.append(i);
       }
       const ot = getOt(e.id, date);
-      if(ot){ td.append(otMark(ot, over.has(date))); td.title = (td.title ? td.title + '\n' : '') + otText(ot, over.has(date)); }
+      if(ot){ td.append(otMark(ot, over.has(date))); td.title = (td.title ? td.title + '\n' : '') + otText(ot, over.has(date)) + otNoteLine(e.id, date); }
       tr.append(td);
     }
     tr.append(el('td', {className:'total', textContent:fmt(recordTotal(e.id, monthPrefix()))}));
@@ -1036,8 +1051,9 @@ function renderGrid(){
       const ot = getOt(e.id, date);
       if(ot){
         btn.append(otMark(ot, over.has(date)));
-        btn.title = (btn.title ? btn.title + '\n' : '') + otText(ot, over.has(date));
-        btn.setAttribute('aria-label', `${btn.getAttribute('aria-label')} ${OT_TYPES[ot].name}${over.has(date) ? ' เกินสิทธิ์' : ''}`);
+        btn.title = (btn.title ? btn.title + '\n' : '') + otText(ot, over.has(date)) + otNoteLine(e.id, date);
+        btn.setAttribute('aria-label', `${btn.getAttribute('aria-label')} ${OT_TYPES[ot].name}${over.has(date) ? ' เกินสิทธิ์' : ''}${getOtNote(e.id, date) ? ' เหตุผล ' + getOtNote(e.id, date) : ''}`);
+        if(getOtNote(e.id, date)) btn.classList.add('hasNote');
       }
       tr.append(el('td', {className:'cell' + cls[d]}, btn));
     }
@@ -1116,7 +1132,7 @@ function renderCal(){
     if(date === todayIso) b.classList.add('today');
     if(getNote(e.id, date)) b.classList.add('hasNote');
     const ot = getOt(e.id, date);
-    if(ot){ b.append(otMark(ot, over.has(date))); b.title = (b.title ? b.title + '\n' : '') + otText(ot, over.has(date)); }
+    if(ot){ b.append(otMark(ot, over.has(date))); b.title = (b.title ? b.title + '\n' : '') + otText(ot, over.has(date)) + otNoteLine(e.id, date); if(getOtNote(e.id, date)) b.classList.add('hasNote'); }
     b.setAttribute('aria-label', `${d} ${code ? tm[code].name + (part ? ' ' + partLabel(part) : '') : 'ว่าง'}`);
     b.onclick = () => openPicker(e.id, date);
     kids.push(b);
@@ -1143,6 +1159,8 @@ function openPicker(empId, date){
   $('pSkipSun').checked = false;
   $('pNote').value = getNote(empId, date);
   target.note = $('pNote').value;
+  $('pOtNote').value = getOtNote(empId, date);
+  target.otNote = $('pOtNote').value;
   setPartUI(current ? getPart(empId, date) : '');
   updateOtUI();
   $('pCodes').replaceChildren(...types().map(t => {
@@ -1189,17 +1207,27 @@ $('pOt').onclick = ev => {
   const {empId, date} = target, cur = getOt(empId, date);
   const kind = b.dataset.k === cur ? '' : b.dataset.k; // กดสีเดิมซ้ำ = ยกเลิก
   if(kind === cur) return;
-  if(noteChanged() && !confirm('ยังไม่ได้บันทึกหมายเหตุ ต้องการปิดโดยไม่บันทึกไหม')) return;
+  if(leaveNoteChanged() && !confirm('ยังไม่ได้บันทึกหมายเหตุการลา ต้องการปิดโดยไม่บันทึกไหม')) return;
+  if(!kind && getOtNote(empId, date) && !confirm('ล้างการออกโอทีและเหตุผลที่บันทึกไว้ใช่ไหม')) return;
   if(kind === 'g'){
     const other = otGreenInWeek(empId, date);
     if(other && !confirm(`สัปดาห์นี้ (จันทร์–อาทิตย์) ใช้สิทธิ์ออกโอทีสีเขียวไปแล้วเมื่อ ${thaiDate(parseIso(other))}\nถ้าบันทึกอีกครั้งจะนับเป็นเกินสิทธิ์ ต้องการบันทึกไหม`)) return;
   }
-  setOt(empId, date, kind); save(); $('picker').close(); renderGrid(); if($('cal').open) renderCal(); else focusCell(empId, date);
+  setOt(empId, date, kind, kind ? $('pOtNote').value.trim() : ''); save(); $('picker').close(); renderGrid(); if($('cal').open) renderCal(); else focusCell(empId, date);
   toast(kind ? OT_TYPES[kind].name : 'ล้างการออกโอที');
 };
-const noteChanged = () => $('pNote').value !== target.note;
+const leaveNoteChanged = () => $('pNote').value !== target.note;
+const otNoteChanged = () => $('pOtNote').value !== target.otNote;
+const noteChanged = () => leaveNoteChanged() || otNoteChanged();
+// บันทึกเหตุผลโอทีของวันที่เปิดอยู่ (ถ้าวันนั้นออกโอทีและข้อความถูกแก้)
+function commitOtNote(){
+  const {empId, date} = target, kind = getOt(empId, date);
+  if(!kind || !otNoteChanged()) return false;
+  setOt(empId, date, kind, $('pOtNote').value.trim());
+  return true;
+}
 function closePicker(){
-  if(noteChanged() && !confirm('ยังไม่ได้บันทึกหมายเหตุ ต้องการปิดโดยไม่บันทึกไหม')) return;
+  if(noteChanged() && !confirm('ยังไม่ได้บันทึกหมายเหตุ / เหตุผลโอที ต้องการปิดโดยไม่บันทึกไหม')) return;
   $('picker').close();
 }
 
@@ -1219,7 +1247,7 @@ function applyCode(code){
   }
   const text = $('pNote').value.trim();
   // ลาหลายวัน: ถ้าช่องหมายเหตุว่างและไม่ได้แก้ไข ให้คงหมายเหตุของแต่ละวันไว้
-  const note = (count > 1 && !text && !noteChanged()) ? undefined : text;
+  const note = (count > 1 && !text && !leaveNoteChanged()) ? undefined : text;
   const rec = db.records[empId] || {};
   if(!code){
     const noted = dates.filter(x => getNote(empId, x)).length;
@@ -1229,6 +1257,7 @@ function applyCode(code){
     if(clash && !confirm(`มีบันทึกเดิม ${clash} วันในช่วงนี้ ต้องการเขียนทับไหม`)) return;
   }
   dates.forEach(x => setCell(empId, x, code, note, part));
+  commitOtNote();
   save(); $('picker').close(); renderGrid(); if($('cal').open) renderCal(); else focusCell(empId, date);
   if(count > 1) toast(`${code ? 'บันทึก' : 'ล้าง'} ${count} วัน ถึง ${thaiDate(new Date(dates[dates.length-1] + 'T00:00:00'))}`);
 }
@@ -1681,7 +1710,7 @@ $('csvDetail').onclick = () => {
   visibleEmps(prefix).forEach(e => {
     const over = otOverSet(e.id);
     Object.entries(db.ot[e.id] || {}).filter(([d]) => d.startsWith(prefix))
-      .forEach(([d,k]) => rows.push([d, e.code, e.name, 'OT', `${OT_TYPES[k].name} (${OT_TYPES[k].desc})`, '', '', over.has(d) ? 'เกินสิทธิ์' : '']));
+      .forEach(([d,k]) => rows.push([d, e.code, e.name, 'OT', `${OT_TYPES[k].name} (${OT_TYPES[k].desc})`, '', '', [over.has(d) ? 'เกินสิทธิ์' : '', getOtNote(e.id, d)].filter(Boolean).join(' · ')]));
   });
   rows.sort((a,b) => a[0].localeCompare(b[0]));
   csv(`leave-detail-${periodFile()}.csv`, [['วันที่','รหัสพนักงาน','ชื่อ','รหัสการลา','ประเภท','ระยะเวลา','ค่า','หมายเหตุ'], ...rows]);
@@ -1719,7 +1748,19 @@ function printNotes(list){
       out.push(last);
     });
   });
-  return out.map(x => `${x.e.name} · ${x.from === x.to ? x.from : x.from + '–' + x.to} ${MONTHS_S[curM]} (${x.code}${x.part ? ' ' + partLabel(x.part) : ''}): ${x.note.length > 140 ? x.note.slice(0, 139) + '…' : x.note}`);
+  list.forEach(e => {
+    const m = db.ot[e.id] || {};
+    let last = null;
+    Object.keys(m).filter(d => d.startsWith(pre)).sort().forEach(d => {
+      const note = getOtNote(e.id, d).replace(/\s+/g, ' ').trim();
+      if(!note){ last = null; return; }
+      const day = +d.slice(8);
+      if(last && last.ot === m[d] && last.note === note && last.to === day - 1){ last.to = day; return; }
+      last = {e, from:day, to:day, ot:m[d], note};
+      out.push(last);
+    });
+  });
+  return out.map(x => `${x.e.name} · ${x.from === x.to ? x.from : x.from + '–' + x.to} ${MONTHS_S[curM]} (${x.ot ? 'OT ' + OT_TYPES[x.ot].label : x.code + (x.part ? ' ' + partLabel(x.part) : '')}): ${x.note.length > 140 ? x.note.slice(0, 139) + '…' : x.note}`);
 }
 
 function printLayout(list, o){
@@ -1981,6 +2022,7 @@ function renderEmps(){
       delete db.notes[e.id];
       delete db.parts[e.id];
       delete db.ot[e.id];
+      if(db.otNotes) delete db.otNotes[e.id];
       done();
     }, {className:'danger'}));
     list.append(item);
@@ -2045,28 +2087,28 @@ function flatten(d){
     }
   });
   d.employees.forEach(e => {
-    for(const [date,k] of Object.entries((d.ot || {})[e.id] || {})) out[`O:${e.id}:${date}`] = JSON.stringify([k]);
+    for(const [date,k] of Object.entries((d.ot || {})[e.id] || {})) { const n = ((d.otNotes || {})[e.id] || {})[date] || ''; out[`O:${e.id}:${date}`] = JSON.stringify(n ? [k, n] : [k]); }
   });
   for(const [code,t] of Object.entries(d.types)) out[`T:${code}`] = JSON.stringify([t.name, t.value]);
   if(d.hpd && d.hpd !== 8) out['T:_hpd'] = JSON.stringify([d.hpd]);
   return out;
 }
 function materialize(items){
-  const data = {employees:[], records:{}, notes:{}, parts:{}, ot:{}, types:{}, hpd:8, lastBackup:db.lastBackup};
+  const data = {employees:[], records:{}, notes:{}, parts:{}, ot:{}, otNotes:{}, types:{}, hpd:8, lastBackup:db.lastBackup};
   const entries = Object.entries(items).filter(([,i]) => i[0]).map(([k,i]) => {
     try{ return [k.split(':'), JSON.parse(i[0])]; }catch(_){ return null; }
   }).filter(x => x && Array.isArray(x[1]));
   for(const [[kind,id],v] of entries){
     if(kind === 'E'){
       data.employees.push({id, name:String(v[0]), code:String(v[1]), active:!!v[2], order:Number(v[3]) || 0, shift:(v[4] === 'A' || v[4] === 'B') ? v[4] : '', dept:DEPTS.includes(v[5]) ? v[5] : ''});
-      data.records[id] = {}; data.notes[id] = {}; data.parts[id] = {}; data.ot[id] = {};
+      data.records[id] = {}; data.notes[id] = {}; data.parts[id] = {}; data.ot[id] = {}; data.otNotes[id] = {};
     }else if(kind === 'T'){
       if(id === '_hpd') data.hpd = Number(v[0]);
       else data.types[id] = {name:v[0], value:v[1]};
     }
   }
   for(const [[kind,id,date],v] of entries){
-    if(kind === 'O' && data.ot[id]) data.ot[id][date] = v[0];
+    if(kind === 'O' && data.ot[id]){ data.ot[id][date] = v[0]; if(v[1]) data.otNotes[id][date] = String(v[1]); }
     if(kind === 'R' && data.records[id]){ data.records[id][date] = v[0]; data.notes[id][date] = v[1]; if(v[2]) data.parts[id][date] = v[2]; }
   }
   data.employees.sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -2265,17 +2307,6 @@ function renderAll(){
   else renderSettings();
   renderSyncStatus();
 }
-// หมุนจอ iPad/มือถือ หรือย่อขยายหน้าต่างบนคอม: คำนวณความกว้างคอลัมน์ชื่อใหม่
-let _rzT, _rzW = innerWidth;
-addEventListener('resize', () => {
-  clearTimeout(_rzT);
-  _rzT = setTimeout(() => {
-    if(Math.abs(innerWidth - _rzW) < 40) return; // ไม่สนใจตอนแถบที่อยู่/คีย์บอร์ดเลื่อน
-    _rzW = innerWidth;
-    if(document.querySelector('dialog[open]')) return;
-    if(view === 'record' || view === 'summary' || view === 'dash') renderAll();
-  }, 250);
-});
 function show(name){
   view = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
@@ -2297,19 +2328,6 @@ $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 $('goToday').onclick = () => { const t = new Date(); goMonth(t.getFullYear(), t.getMonth()); };
 $('monthPick').onclick = ev => { try{ ev.target.showPicker(); }catch(_){} };
-if($('monthPick').type !== 'month'){
-  // เบราว์เซอร์ไม่รองรับ input เดือน: ซ่อนช่องที่มองไม่เห็น แล้วให้แตะหัวเดือนเพื่อพิมพ์เดือนแทน
-  $('monthPick').style.display = 'none';
-  $('monthLabel').style.cursor = 'pointer';
-  $('monthLabel').onclick = () => {
-    const v = prompt('ไปที่เดือน (ปี ค.ศ.-เดือน เช่น 2026-12)', monthPrefix());
-    if(v === null) return;
-    const m = /^(\d{4})-(\d{1,2})$/.exec(v.trim());
-    if(!m || +m[2] < 1 || +m[2] > 12){ alert('รูปแบบไม่ถูกต้อง ใช้ เช่น 2026-12'); return; }
-    $('monthPick').value = `${m[1]}-${m[2].padStart(2, '0')}`;
-    $('monthPick').onchange({target:$('monthPick')});
-  };
-}
 $('monthPick').onchange = ev => {
   if(!/^\d{4}-\d{2}$/.test(ev.target.value)) return;
   const [y,m] = ev.target.value.split('-').map(Number);
@@ -2322,9 +2340,14 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.da
 $('pClose').onclick = closePicker;
 $('picker').addEventListener('cancel', ev => { ev.preventDefault(); closePicker(); });
 $('pSaveNote').onclick = () => {
-  const code = (db.records[target.empId] || {})[target.date];
-  if(!code){ alert('ช่องนี้ยังไม่มีการลา กรุณากดรหัสการลา ระบบจะบันทึกหมายเหตุให้พร้อมกัน'); return; }
-  applyCode(code);
+  const {empId, date} = target;
+  const code = (db.records[empId] || {})[date], ot = getOt(empId, date);
+  if(otNoteChanged() && !ot && !code){ alert('ช่องนี้ยังไม่ได้ออกโอที กรุณากดสีโอที (ฟ้า / เขียว / แดง) ระบบจะบันทึกเหตุผลให้พร้อมกัน'); return; }
+  if(otNoteChanged() && !ot){ alert('ยังไม่ได้เลือกสีโอที กรุณากดสีโอทีเพื่อบันทึกเหตุผลออกโอที'); return; }
+  if(code){ applyCode(code); return; } // applyCode บันทึกเหตุผลโอทีให้ด้วย
+  if(leaveNoteChanged() && $('pNote').value.trim()){ alert('ช่องนี้ยังไม่มีการลา กรุณากดรหัสการลา ระบบจะบันทึกหมายเหตุให้พร้อมกัน'); return; }
+  if(commitOtNote()){ save(); $('picker').close(); renderGrid(); if($('cal').open) renderCal(); else focusCell(empId, date); toast('บันทึกเหตุผลออกโอทีแล้ว'); return; }
+  $('picker').close();
 };
 $('pClear').onclick = () => applyCode('');
 $('pPart').onclick = ev => {
