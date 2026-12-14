@@ -436,12 +436,18 @@ table.ov td.ovc i.ot{left:14%;right:14%;bottom:3px;height:4px;margin:0;width:aut
 td.cell.selc,table.ov td.ovc.selc{background:var(--accent-soft)!important}
 td.cell.selc button{box-shadow:inset 0 0 0 2px var(--accent)}
 table.ov td.ovc.selc{box-shadow:inset 0 0 0 2px var(--accent)}
-#selBar{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;max-width:calc(100vw - 24px);background:var(--ink);color:#fff;padding:8px 10px 8px 18px;border-radius:20px;box-shadow:0 14px 36px rgba(23,26,33,.32);font-size:15px}
-#selBar button{min-height:42px;padding:0 16px;font-size:15px}
-#selBar button.primary{box-shadow:none}
-#selBar button.danger{color:#ffb4ae}
+#selBar{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;max-width:calc(100vw - 24px);background:var(--ink);color:#fff;padding:8px 10px 8px 18px;border-radius:20px;box-shadow:0 14px 36px rgba(23,26,33,.32);font-size:15px}
+#selBar .swatches{display:flex;gap:6px}
+#selBar button.sw{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--c);border:3px solid rgba(255,255,255,.9)}
+#selBar button.sw:hover{filter:none;transform:scale(1.12)}
+#selBar button{min-height:42px;font-size:15px}
 #selBar button.quiet{color:#fff;padding:0 12px}
 #selBar button.quiet:hover{background:rgba(255,255,255,.14)}
+td.mk{position:relative}
+td.mk::after{content:"";position:absolute;inset:3px 0;pointer-events:none;border-style:solid;border-color:var(--mk);border-width:3px 0;background:color-mix(in srgb,var(--mk) 16%,transparent);z-index:1}
+td.mk.mkl::after{border-left-width:3px;left:3px;border-top-left-radius:12px;border-bottom-left-radius:12px}
+td.mk.mkr::after{border-right-width:3px;right:3px;border-top-right-radius:12px;border-bottom-right-radius:12px}
+table.ov td.ovc.mk::after{inset:6px 0}
 
 /* ===== เลือกช่วงวันที่เอง ===== */
 input[type=date]{border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:var(--tap);background:#fff;min-width:0;font-size:16px;box-shadow:0 1px 2px rgba(23,26,33,.03)}
@@ -475,6 +481,37 @@ input[type=date]:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px
   .dash>.tall{grid-row:span 2}
   .predGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
 }
+
+/* ===== การ์ด AI ทำนาย: อ่านง่ายขึ้น ===== */
+.predLead{font-size:17px;line-height:1.5;padding:12px 14px;margin:4px 0 6px;background:var(--accent-soft);border-radius:14px}
+.predLead b{color:var(--accent)}
+.predHead{font-size:15px!important;font-weight:700!important;margin:18px 0 8px!important}
+.pday{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.prank{width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:14px}
+.pday:first-of-type .prank{background:var(--accent);color:#fff}
+.pdate{font-size:16px;font-weight:600}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;font-weight:500}
+.chip.g{background:#e3f4e9;color:#1f6b3a}
+.chip.b{background:#e4ecfb;color:#2a55b5}
+.pwho{font-size:14px;color:#555b67;line-height:1.5}
+.pnum{font-size:22px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1.2}
+.pnum small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+details.pp{border-bottom:1px solid var(--line)}
+details.pp summary{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:12px 0;min-height:52px;cursor:pointer;list-style:none}
+details.pp summary::-webkit-details-marker{display:none}
+.pn{font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.pw{font-size:16px;text-align:right;white-space:nowrap}
+.pw small{font-size:13px;color:var(--muted)}
+.pconf{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pconf.hi{background:#e3f4e9;color:#1f6b3a}
+.pconf.mid{background:#fdf1d6;color:#8a5a00}
+.pconf.lo{background:#eceef3;color:#5b616e}
+.pextra{font-size:14px;color:#555b67;line-height:1.6;padding:0 0 12px}
+details.more>summary,details.howto>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px;padding:12px 0;min-height:44px}
+details.howto{margin-top:14px;border-top:1px solid var(--line)}
+details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4px!important}
+@media (max-width:520px){details.pp summary{grid-template-columns:1fr auto}.pconf{grid-column:1/-1;justify-self:start}.pw{text-align:right}}
 </style>
 <style id="pageStyle"></style>
 </head>
@@ -704,10 +741,16 @@ input[type=date]:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px
   </div>
 </dialog>
 <div id="printRoot" aria-hidden="true"></div>
-<div id="selBar" role="toolbar" aria-label="ช่องที่เลือก" hidden>
+<div id="selBar" role="toolbar" aria-label="ไฮไลต์ช่องที่เลือก" hidden>
   <span id="selInfo"></span>
-  <button type="button" class="primary" id="selApply">ลงรหัสลา</button>
-  <button type="button" class="danger" id="selClear">ล้างข้อมูล</button>
+  <span class="swatches">
+    <button type="button" class="sw" data-k="y" style="--c:#f5b700" aria-label="ไฮไลต์สีเหลือง"></button>
+    <button type="button" class="sw" data-k="r" style="--c:#e5484d" aria-label="ไฮไลต์สีแดง"></button>
+    <button type="button" class="sw" data-k="g" style="--c:#2e9b57" aria-label="ไฮไลต์สีเขียว"></button>
+    <button type="button" class="sw" data-k="b" style="--c:#3b6fe0" aria-label="ไฮไลต์สีน้ำเงิน"></button>
+    <button type="button" class="sw" data-k="p" style="--c:#a24fd1" aria-label="ไฮไลต์สีม่วง"></button>
+  </span>
+  <button type="button" class="quiet" data-k="">เอาไฮไลต์ออก</button>
   <button type="button" class="quiet" id="selCancel" aria-label="ยกเลิกการเลือก">✕</button>
 </div>
 <div id="toast" role="status"></div>
@@ -1066,7 +1109,7 @@ function renderGrid(){
   $('modeOv').classList.toggle('on', gridMode === 'ov');
   $('modeDt').classList.toggle('on', gridMode === 'dt');
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  $('hintbar').textContent = (gridMode === 'ov' ? 'แตะชื่อหรือแถวของคนนั้นเพื่อเปิดปฏิทินและบันทึกการลา' : '') + (fine ? (gridMode === 'ov' ? ' · ' : '') + 'ลากเมาส์คลุมหลายช่องเพื่อไฮไลต์ แล้วลงรหัสลาพร้อมกัน' : '');
+  $('hintbar').textContent = (gridMode === 'ov' ? 'แตะชื่อหรือแถวของคนนั้นเพื่อเปิดปฏิทินและบันทึกการลา' : '') + (fine ? (gridMode === 'ov' ? ' · ' : '') + 'ลากเมาส์คลุมช่องเพื่อไฮไลต์สี/กรอบ (ดูลายาว ลาติดวันหยุด)' : '');
   const q = $('search').value.trim().toLowerCase();
   const all = visibleEmps(monthPrefix());
   const list = all.filter(e => !q || (e.name + ' ' + e.code).toLowerCase().includes(q));
@@ -1077,7 +1120,7 @@ function renderGrid(){
     wrap.append(emptyBox(none ? 'ยังไม่มีรายชื่อพนักงาน' : all.length ? 'ไม่พบชื่อที่ค้นหา' : 'ไม่มีพนักงานในกะ/แผนกที่เลือก', none));
     return;
   }
-  if(gridMode === 'ov'){ fitNames(wrap, list, {weight:600, size:15, pad:16, sub:false}); renderOverview(wrap, list); wrap.scrollLeft = 0; wrap.scrollTop = keep[1]; return; }
+  if(gridMode === 'ov'){ fitNames(wrap, list, {weight:600, size:15, pad:16, sub:false}); renderOverview(wrap, list); applyMarks(); wrap.scrollLeft = 0; wrap.scrollTop = keep[1]; return; }
   fitNames(wrap, list);
   const tm = typeMap(), n = daysIn(curY,curM), todayIso = iso(new Date());
   const head = el('tr', {}, el('th', {className:'name', textContent:'พนักงาน'}));
@@ -1133,7 +1176,7 @@ function renderGrid(){
     body.append(tr);
   });
   wrap.append(el('table', {}, el('thead', {}, head), body));
-  wrap.scrollLeft = keep[0]; wrap.scrollTop = keep[1];
+  applyMarks(); wrap.scrollLeft = keep[0]; wrap.scrollTop = keep[1];
 }
 
 function scrollToDay(){
@@ -1225,7 +1268,6 @@ function openPicker(empId, date){
   const [y,m,d] = date.split('-').map(Number);
   target = {empId, date};
   const current = (db.records[empId] || {})[date];
-  $('pOt').hidden = false; $('pRange').hidden = false; $('pSaveNote').hidden = false;
   $('pName').textContent = e.name;
   $('pDate').textContent = thaiDate(new Date(y,m-1,d));
   $('pDays').value = 1;
@@ -1306,7 +1348,6 @@ function closePicker(){
 
 // บันทึก (หรือล้าง เมื่อ code ว่าง) ตั้งแต่วันที่เลือก ตามจำนวนวัน ข้ามเดือนได้
 function applyCode(code){
-  if(target.bulk) return applyBulk(code);
   const {empId, date} = target;
   const count = Number($('pDays').value);
   if(!Number.isInteger(count) || count < 1 || count > 366){ alert('จำนวนวันต้องอยู่ระหว่าง 1 ถึง 366'); return; }
@@ -1371,7 +1412,7 @@ function clearSel(){
 }
 function showSelBar(){
   const emps = new Set(sel.cells.map(c => c.empId)).size, days = new Set(sel.cells.map(c => c.date)).size;
-  $('selInfo').textContent = `เลือก ${sel.cells.length} ช่อง · ${emps} คน × ${days} วัน`;
+  $('selInfo').textContent = `เลือก ${sel.cells.length} ช่อง (${emps} คน × ${days} วัน) · เลือกสีไฮไลต์`;
   $('selBar').hidden = false;
 }
 // ลากแล้วใกล้ขอบตาราง ให้เลื่อนตามอัตโนมัติ และจำกัดตำแหน่งเมาส์ไว้ในพื้นที่ช่อง (ไม่นับคอลัมน์ชื่อ/รวม และหัวตาราง)
@@ -1429,47 +1470,38 @@ $('gridWrap').addEventListener('pointerdown', ev => {
 $('gridWrap').addEventListener('click', ev => { if(swallowClick){ swallowClick = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && sel.cells.length && !$('picker').open) clearSel(); });
 $('selCancel').onclick = clearSel;
-$('selApply').onclick = () => openBulk();
-$('selClear').onclick = () => { if(sel.cells.length) openBulk(true); };
-
-function openBulk(clearNow){
-  const cells = sel.cells.map(c => ({empId:c.empId, date:c.date}));
-  if(!cells.length) return;
-  const emps = new Set(cells.map(c => c.empId)), dates = cells.map(c => c.date).sort();
-  target = {bulk:cells, empId:cells[0].empId, date:dates[0], note:'', otNote:''};
-  $('pName').textContent = `เลือก ${cells.length} ช่อง`;
-  $('pDate').textContent = `${emps.size} คน · ${fmtThai(dates[0])}${dates[dates.length - 1] !== dates[0] ? ' – ' + fmtThai(dates[dates.length - 1]) : ''}`;
-  $('pNote').value = ''; $('pOtNote').value = '';
-  $('pDays').value = 1; $('pSkipSun').checked = false;
-  $('pOt').hidden = true; $('pRange').hidden = true; $('pSaveNote').hidden = true;
-  setPartUI('');
-  $('pCodes').replaceChildren(...types().map(t => {
-    const b = el('button', {type:'button'}, el('b', {textContent:t.code}), el('span', {textContent:t.name}));
-    paint(b, t);
-    b.onclick = () => applyCode(t.code);
-    return b;
-  }));
-  if(clearNow){ applyBulk(''); return; }
-  $('picker').showModal();
+const MARK_KEY = 'leaveApp.marks';
+const MARK_COLORS = {y:'#f5b700', r:'#e5484d', g:'#2e9b57', b:'#3b6fe0', p:'#a24fd1'};
+let marks = (() => { try{ const m = JSON.parse(localStorage.getItem(MARK_KEY)); return m && typeof m === 'object' ? m : {}; }catch(_){ return {}; } })();
+const saveMarks = () => { try{ localStorage.setItem(MARK_KEY, JSON.stringify(marks)); }catch(_){} };
+// ไฮไลต์ = กรอบสี + สีจาง ต่อเนื่องเป็นแถบเดียวเมื่อช่องติดกันสีเดียวกัน (เก็บในเครื่องนี้ ไม่กระทบข้อมูลการลา/ซิงก์)
+function applyMarks(){
+  const wrap = $('gridWrap');
+  wrap.querySelectorAll('td.mk').forEach(td => { td.classList.remove('mk', 'mkl', 'mkr'); td.style.removeProperty('--mk'); delete td.dataset.mk; });
+  wrap.querySelectorAll('tbody tr[data-emp]').forEach(tr => {
+    const m = marks[tr.dataset.emp]; if(!m) return;
+    const tds = [...tr.cells];
+    tds.forEach(td => { const k = td.dataset.date && m[td.dataset.date]; if(k && MARK_COLORS[k]){ td.classList.add('mk'); td.style.setProperty('--mk', MARK_COLORS[k]); td.dataset.mk = k; } });
+    tds.forEach(td => {
+      if(!td.dataset.mk) return;
+      const pv = td.previousElementSibling, nx = td.nextElementSibling;
+      if(!(pv && pv.dataset.mk === td.dataset.mk)) td.classList.add('mkl');
+      if(!(nx && nx.dataset.mk === td.dataset.mk)) td.classList.add('mkr');
+    });
+  });
 }
-function applyBulk(code){
-  const cells = target.bulk;
-  const part = code ? readPart() : '';
-  if(part === null) return;
-  const text = $('pNote').value.trim();
-  const note = text || undefined; // ไม่ได้พิมพ์หมายเหตุ = คงหมายเหตุเดิมของแต่ละช่อง
-  if(!code){
-    if(!confirm(`ล้างข้อมูล ${cells.length} ช่อง ใช่ไหม`)) return;
-  }else{
-    const clash = cells.filter(c => { const r = (db.records[c.empId] || {})[c.date]; return r && (r !== code || getPart(c.empId, c.date) !== part); }).length;
-    if(clash && !confirm(`มีบันทึกเดิม ${clash} ช่องในที่เลือก ต้องการเขียนทับไหม`)) return;
-  }
-  cells.forEach(c => setCell(c.empId, c.date, code, note, part));
-  save();
-  if($('picker').open) $('picker').close();
-  clearSel(); renderGrid();
-  toast(`${code ? 'บันทึก' : 'ล้าง'} ${cells.length} ช่อง`);
+function setMarks(key){
+  if(!sel.cells.length) return;
+  sel.cells.forEach(({empId, date}) => {
+    if(key){ (marks[empId] = marks[empId] || {})[date] = key; }
+    else if(marks[empId]){ delete marks[empId][date]; if(!Object.keys(marks[empId]).length) delete marks[empId]; }
+  });
+  saveMarks();
+  const n = sel.cells.length;
+  clearSel(); applyMarks();
+  toast(key ? `ไฮไลต์ ${n} ช่อง` : `เอาไฮไลต์ออก ${n} ช่อง`);
 }
+$('selBar').addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if(b) setMarks(b.dataset.k); });
 
 /* ---------- พิมพ์รหัสด้วยคีย์บอร์ด ---------- */
 let typed = '', typedAt = 0, typedOn = null;
@@ -1867,7 +1899,7 @@ function predictLeave(horizon = 30){
 
 function predictionCard(W = 640){
   const title = 'AI ทำนายการลาครั้งถัดไป';
-  const sub = 'คำนวณในเครื่องจากรูปแบบการลา 12 เดือนล่าสุด (ไม่ขึ้นกับช่วงที่เลือก) · ใช้ประเมินล่วงหน้า ไม่ใช่ค่าที่แน่นอน';
+  const sub = 'คำนวณในเครื่องจากรูปแบบการลา 12 เดือนล่าสุด เป็นการประเมินล่วงหน้า ไม่ใช่ค่าที่แน่นอน';
   const pr = predictLeave();
   const hasKnown = pr.daily.some(d => d.known);
   if(!pr.people.length && !hasKnown){
@@ -1878,35 +1910,54 @@ function predictionCard(W = 640){
     return {label:dt.getDate(), red:dt.getDay() === 0, title:`${shortDate(dt)}: ลงลาไว้ ${d.known} คน · AI คาดว่าเพิ่ม ~${fmt1(d.exp)} คน`,
       segs:[{v:d.known, color:'#2e8b4a'}, {v:d.exp, color:'#8db0e0'}]};
   });
-  const kids = [
-    el('div', {className:'predHead', textContent:`30 วันข้างหน้า (ตั้งแต่ ${shortDate(addDays(pr.today, 1))})`}),
-    columns(cols, {integer:false, height:170, W}),
-    legendRow([['#2e8b4a', 'ลงลาไว้แล้ว (คน)'], ['#8db0e0', 'AI คาดว่าจะลาเพิ่ม (คน)']])
-  ];
-  const secA = [], secB = [];
   const ranked = pr.daily.map((d, i) => ({d, dt:addDays(pr.today, i + 1), v:d.known + d.exp})).filter(x => x.v > 0).sort((a, b) => b.v - a.v || a.dt - b.dt).slice(0, 5);
+  const kids = [];
   if(ranked.length){
-    secA.push(el('div', {className:'predHead', textContent:'วันที่คาดว่าจะมีคนลาเยอะสุด'}));
-    secA.push(el('div', {}, ...ranked.map(x => {
+    const t = ranked[0];
+    kids.push(el('div', {className:'predLead'}, el('b', {textContent:`${shortDate(t.dt)} ${t.dt.getFullYear() + 543}`}), ` น่าจะมีคนลาเยอะที่สุดในอีก 30 วัน (ราว ${fmt1(t.v)} คน)`));
+  }
+  kids.push(el('div', {className:'predHead', textContent:`แนวโน้มจำนวนคนลา 30 วันข้างหน้า (เริ่ม ${shortDate(addDays(pr.today, 1))})`}));
+  kids.push(columns(cols, {integer:false, height:190, W}));
+  kids.push(legendRow([['#2e8b4a', 'ลงลาไว้แล้ว (คน)'], ['#8db0e0', 'AI คาดว่าจะลาเพิ่ม (คน)']]));
+
+  const secA = [], secB = [];
+  if(ranked.length){
+    secA.push(el('div', {className:'predHead', textContent:'5 วันที่คนลาเยอะที่สุด'}));
+    ranked.forEach((x, i) => {
       const who = [...x.d.who].sort((a, b) => b.p - a.p).slice(0, 3).map(w => w.e.name).join(', ');
-      return el('div', {className:'pred'},
-        el('div', {}, `${shortDate(x.dt)} ${x.dt.getFullYear() + 543}`, el('br'), el('small', {textContent:(x.d.known ? `ลงลาไว้แล้ว ${x.d.known} คน` + (x.d.exp >= 0.05 ? ` + คาดว่าเพิ่ม ~${fmt1(x.d.exp)}` : '') + ' · ' : '') + `ใกล้ลา: ${who}`})),
-        el('div', {className:'when', textContent:`~${fmt1(x.v)} คน`}));
-    })));
+      const chips = el('div', {className:'pchips'});
+      if(x.d.known) chips.append(el('span', {className:'chip g', textContent:`ลงลาไว้แล้ว ${x.d.known} คน`}));
+      if(x.d.exp >= 0.05) chips.append(el('span', {className:'chip b', textContent:`AI คาดเพิ่ม ~${fmt1(x.d.exp)}`}));
+      secA.push(el('div', {className:'pday'},
+        el('div', {className:'prank', textContent:i + 1}),
+        el('div', {className:'pmain'},
+          el('div', {className:'pdate', textContent:`${shortDate(x.dt)} ${x.dt.getFullYear() + 543}`}),
+          chips,
+          el('div', {className:'pwho', textContent:`คนที่ใกล้ถึงรอบลา: ${who}`})),
+        el('div', {className:'pnum', textContent:`~${fmt1(x.v)}`}, el('small', {textContent:'คน'}))));
+    });
   }
   if(pr.people.length){
-    secB.push(el('div', {className:'predHead', textContent:'คาดว่าใครจะลาครั้งถัดไป (เรียงตามวันที่ใกล้สุด)'}));
-    secB.push(el('div', {}, ...pr.people.slice(0, 15).map(p => {
-      const bits = [`ลาห่างกันเฉลี่ย ${p.mean} วัน`, `ลาล่าสุด ${shortDate(p.last)}`];
-      if(p.topDow >= 0) bits.push(`มักเริ่มลาวัน${DOW_FULL[p.topDow]}`);
-      return el('div', {className:'pred'},
-        el('div', {}, p.e.name + (p.e.shift ? ` (กะ ${p.e.shift})` : ''), el('br'), el('small', {textContent:bits.join(' · ') + ` · จากข้อมูล ${p.eps} ครั้ง`})),
-        el('div', {className:'r'}, el('div', {className:'when', textContent:`${shortDate(p.next)} (±${p.spread} วัน)`}), el('small', {textContent:`ความมั่นใจ ${p.conf}`})));
-    })));
-    if(pr.people.length > 15) secB.push(el('p', {className:'hint', textContent:`แสดง 15 จาก ${pr.people.length} คน`}));
+    secB.push(el('div', {className:'predHead', textContent:'ใครน่าจะลาครั้งถัดไป (เรียงตามวันที่ใกล้สุด)'}));
+    const row = p => {
+      const extra = [`ลาล่าสุด ${shortDate(p.last)}`, `โดยเฉลี่ยลาห่างกัน ${p.mean} วัน`, `คำนวณจากประวัติ ${p.eps} ครั้ง`];
+      if(p.topDow >= 0) extra.push(`มักเริ่มลาวัน${DOW_FULL[p.topDow]}`);
+      const cc = p.conf === 'สูง' ? 'hi' : p.conf === 'กลาง' ? 'mid' : 'lo';
+      return el('details', {className:'pp'},
+        el('summary', {},
+          el('span', {className:'pn', textContent:p.e.name + (p.e.shift ? ` (กะ ${p.e.shift})` : '')}),
+          el('span', {className:'pw'}, el('b', {textContent:`${shortDate(p.next)}`}), el('small', {textContent:` ±${p.spread} วัน`})),
+          el('span', {className:'pconf ' + cc, textContent:`มั่นใจ${p.conf}`})),
+        el('div', {className:'pextra', textContent:extra.join(' · ')}));
+    };
+    pr.people.slice(0, 8).forEach(p => secB.push(row(p)));
+    if(pr.people.length > 8) secB.push(el('details', {className:'more'}, el('summary', {textContent:`แสดงอีก ${pr.people.length - 8} คน`}), ...pr.people.slice(8, 40).map(row)));
+    secB.push(el('p', {className:'hint', textContent:'แตะที่ชื่อเพื่อดูรายละเอียดการคำนวณ'}));
   }
   kids.push(el('div', {className:'predGrid'}, el('div', {}, ...secA), el('div', {}, ...secB)));
   if(pr.short) kids.push(el('p', {className:'hint', textContent:`มี ${pr.short} คนที่มีประวัติลาไม่ถึง 3 ครั้ง จึงยังไม่นำมาทำนาย`}));
+  kids.push(el('details', {className:'howto'}, el('summary', {textContent:'AI คำนวณอย่างไร'}),
+    el('p', {textContent:'ดูว่าแต่ละคนลาห่างกันเฉลี่ยกี่วัน และมักเริ่มลาวันไหนของสัปดาห์ แล้วนับจากการลาครั้งล่าสุดว่าใกล้ถึงรอบแค่ไหน นับเฉพาะรหัส 01 02 03 06 10 ความมั่นใจสูง = ลาสม่ำเสมอและมีข้อมูลตั้งแต่ 5 ครั้ง ไม่ขึ้นกับช่วงวันที่เลือก'})));
   return card(title, sub, ...kids);
 }
 
