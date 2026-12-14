@@ -512,6 +512,27 @@ details.more>summary,details.howto>summary{cursor:pointer;color:var(--accent);fo
 details.howto{margin-top:14px;border-top:1px solid var(--line)}
 details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4px!important}
 @media (max-width:520px){details.pp summary{grid-template-columns:1fr auto}.pconf{grid-column:1/-1;justify-self:start}.pw{text-align:right}}
+
+/* ===== พิมพ์แดชบอร์ด ===== */
+#dashPrint{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+#dashPrint svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dashPrintHead{display:none}
+@media print{
+  html.printing-dash,html.printing-dash body{height:auto!important;min-height:0!important;display:block!important;overflow:visible!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.printing-dash header,html.printing-dash nav,html.printing-dash #v-dash .toolbar,html.printing-dash #selBar,html.printing-dash #toast,html.printing-dash dialog,html.printing-dash #syncBadge{display:none!important}
+  html.printing-dash main,html.printing-dash #v-dash,html.printing-dash #dashWrap{display:block!important;height:auto!important;overflow:visible!important;flex:none!important;animation:none!important;background:#fff!important}
+  html.printing-dash #dashPrintHead{display:block;padding:0 0 4mm;border-bottom:.3mm solid #999;margin-bottom:4mm}
+  #dashPrintHead h1{margin:0;font-size:20pt;line-height:1.2}
+  #dashPrintHead div{font-size:11pt;color:#444;margin-top:1mm}
+  html.printing-dash .dash{display:block!important;max-width:none;padding:0!important}
+  html.printing-dash .dash *{animation:none!important;box-shadow:none!important}
+  html.printing-dash .dash>.block,html.printing-dash .dash>.kpis{break-inside:avoid;page-break-inside:avoid;margin:0 0 5mm!important}
+  html.printing-dash .dash>.block{border:.2mm solid #cfd2d9;border-radius:3mm;padding:4mm!important}
+  html.printing-dash .kpis{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4mm!important}
+  html.printing-dash .kpi{border:.2mm solid #cfd2d9;background:#fff!important}
+  html.printing-dash .predGrid{display:block!important}
+  html.printing-dash details>summary{list-style:none}
+}
 </style>
 <style id="pageStyle"></style>
 </head>
@@ -575,7 +596,9 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
       <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
       <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
       <span class="fNote" id="dashFilterNote"></span>
+      <button type="button" class="quiet" id="dashPrint" aria-label="พิมพ์แดชบอร์ด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>พิมพ์</button>
     </div>
+    <div id="dashPrintHead"></div>
     <div class="scroll" id="dashWrap"></div>
   </section>
 
@@ -2184,6 +2207,25 @@ function updatePrintInfo(){
 }
 function openPrint(){ updatePrintInfo(); $('printDlg').showModal(); }
 $('printBtn').onclick = openPrint;
+// พิมพ์แดชบอร์ด (A4 แนวตั้ง) — เปิดรายละเอียดที่พับอยู่ให้ครบระหว่างพิมพ์ แล้วคืนค่าเดิมหลังพิมพ์
+$('dashPrint').onclick = () => {
+  const root = document.documentElement, title = document.title;
+  $('dashPrintHead').replaceChildren(
+    el('h1', {textContent:'แดชบอร์ดสรุปการลา'}),
+    el('div', {textContent:[$('monthLabel').textContent, $('dashFilterNote').textContent].filter(Boolean).join(' · ')}),
+    el('div', {textContent:`พิมพ์เมื่อ ${thaiDate(new Date())}`}));
+  const dets = [...$('dashWrap').querySelectorAll('details')].map(d => [d, d.open]);
+  dets.forEach(([d]) => { d.open = true; });
+  $('pageStyle').textContent = '@page{size:A4 portrait;margin:10mm}';
+  document.title = `แดชบอร์ดการลา ${$('monthLabel').textContent}`;
+  root.classList.add('printing-dash');
+  window.addEventListener('afterprint', () => {
+    root.classList.remove('printing-dash'); document.title = title;
+    $('pageStyle').textContent = ''; $('dashPrintHead').textContent = '';
+    dets.forEach(([d, o]) => { d.open = o; });
+  }, {once:true});
+  window.print();
+};
 $('prSize').onclick = ev => { const b = ev.target.closest('button'); if(b){ printOpt.size = b.dataset.v; updatePrintInfo(); } };
 $('prOri').onclick = ev => { const b = ev.target.closest('button'); if(b){ printOpt.orient = b.dataset.v; updatePrintInfo(); } };
 $('prNotes').onchange = () => { printOpt.notes = $('prNotes').checked; updatePrintInfo(); };
