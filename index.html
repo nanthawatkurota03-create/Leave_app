@@ -543,6 +543,18 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
 .dpick::after{content:"";width:18px;height:18px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234361ee' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='3'/%3E%3Cpath d='M3 10h18M8 2v4M16 2v4'/%3E%3C/svg%3E")}
 .dpick input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0;box-shadow:none}
 .dpick input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+
+/* ===== ตัวกรองหลายรายการ ===== */
+.msel{position:relative;display:inline-block}
+.msel>.mbtn{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;min-height:var(--tap);padding:0 38px 0 14px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;box-shadow:0 1px 2px rgba(23,26,33,.03)}
+.msel>.mbtn::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.msel.active>.mbtn{border-color:var(--accent);color:var(--accent);font-weight:600;background:var(--accent-soft)}
+.msel>.mbtn[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.mpanel{position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(23,26,33,.22);padding:6px;z-index:40}
+.mpanel label{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;cursor:pointer;font-size:16px}
+.mpanel label:hover{background:var(--soft)}
+.mpanel input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);margin:0}
+.mpanel .mclear{width:100%;margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;color:var(--accent);font-size:15px}
 </style>
 <style id="pageStyle"></style>
 </head>
@@ -566,8 +578,8 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
   <section class="view on" id="v-record">
     <div class="toolbar">
       <input type="text" id="search" class="grow" placeholder="ค้นหาชื่อ" aria-label="ค้นหาพนักงาน">
-      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
-      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <span class="msel" data-key="shift"></span>
+      <span class="msel" data-key="dept"></span>
       <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
       <div class="seg" role="group" aria-label="มุมมอง"><button type="button" id="modeOv">ทั้งเดือน</button><button type="button" id="modeDt">รายวัน</button></div>
       <button type="button" class="quiet" id="printBtn" aria-label="พิมพ์ตารางลา"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>พิมพ์</button>
@@ -585,8 +597,8 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
         <option value="custom">กำหนดเอง</option>
       </select>
       <span class="rangeBox" hidden><span class="dpick"><small>ตั้งแต่</small><b class="dv dvFrom"></b><input type="date" class="rFrom" aria-label="วันที่เริ่ม"></span><span class="dpick"><small>ถึง</small><b class="dv dvTo"></b><input type="date" class="rTo" aria-label="วันที่สิ้นสุด"></span></span>
-      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
-      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <span class="msel" data-key="shift"></span>
+      <span class="msel" data-key="dept"></span>
       <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
       <button class="quiet" id="csvSummary">ส่งออกสรุป</button>
       <button class="quiet" id="csvDetail">ส่งออกรายวัน</button>
@@ -603,8 +615,8 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
         <option value="custom">กำหนดเอง</option>
       </select>
       <span class="rangeBox" hidden><span class="dpick"><small>ตั้งแต่</small><b class="dv dvFrom"></b><input type="date" class="rFrom" aria-label="วันที่เริ่ม"></span><span class="dpick"><small>ถึง</small><b class="dv dvTo"></b><input type="date" class="rTo" aria-label="วันที่สิ้นสุด"></span></span>
-      <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
-      <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
+      <span class="msel" data-key="shift"></span>
+      <span class="msel" data-key="dept"></span>
       <span class="fNote" id="dashFilterNote"></span>
       <button type="button" class="quiet" id="dashPrint" aria-label="พิมพ์แดชบอร์ด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>พิมพ์</button>
     </div>
@@ -835,17 +847,20 @@ function validPart(p){
 const DEPTS = ['SOP', 'SWP', 'VBA', 'VOP'];
 // ตัวกรอง / การเรียงรายชื่อ ใช้ร่วมกันทุกหน้า (จำค่าไว้ในเครื่อง)
 const VIEW_KEY = 'leaveViewFilter';
+// shift / dept เป็นอาร์เรย์ของค่าที่เลือก (ว่าง = ทั้งหมด) เลือกได้หลายรายการ; รองรับค่าเดิมที่เคยเก็บเป็นข้อความ
+const toArr = v => Array.isArray(v) ? v : (v === '*' || v == null) ? [] : [v];
 const empView = (() => {
-  const v = {q:'', sort:'order', shift:'*', dept:'*'};
+  const v = {q:'', sort:'order', shift:[], dept:[]};
   try{ Object.assign(v, JSON.parse(localStorage.getItem(VIEW_KEY)) || {}, {q:''}); }catch(_){}
-  if(!['*', 'A', 'B', ''].includes(v.shift)) v.shift = '*';
-  if(v.dept !== '*' && v.dept !== '' && !DEPTS.includes(v.dept)) v.dept = '*';
+  v.shift = toArr(v.shift).filter(x => ['A', 'B', ''].includes(x));
+  v.dept = toArr(v.dept).filter(x => x === '' || DEPTS.includes(x));
   if(!['order', 'name', 'code', 'shift', 'dept'].includes(v.sort)) v.sort = 'order';
   return v;
 })();
 const saveView = () => { try{ localStorage.setItem(VIEW_KEY, JSON.stringify({sort:empView.sort, shift:empView.shift, dept:empView.dept})); }catch(_){} };
-const passFilter = e => (empView.shift === '*' || (e.shift || '') === empView.shift) && (empView.dept === '*' || (e.dept || '') === empView.dept);
-const filtering = () => empView.shift !== '*' || empView.dept !== '*';
+const inSel = (arr, val) => !arr.length || arr.includes(val || '');
+const passFilter = e => inSel(empView.shift, e.shift) && inSel(empView.dept, e.dept);
+const filtering = () => empView.shift.length > 0 || empView.dept.length > 0;
 function empCompare(a, b){
   const th = (x, y) => String(x).localeCompare(String(y), 'th', {numeric:true});
   const blankLast = (x, y) => (x ? 0 : 1) - (y ? 0 : 1) || th(x, y);
@@ -2274,20 +2289,49 @@ $('empSearch').oninput = ev => { empView.q = ev.target.value.trim().toLowerCase(
 // ตั้งค่าตัวกรองจากที่ใดก็ได้ แล้ววาดหน้าปัจจุบันใหม่
 function setFilter(key, val){ empView[key] = val; saveView(); renderAll(); }
 function syncFilterUI(){
-  document.querySelectorAll('select.fShift').forEach(x => { x.value = empView.shift; x.classList.toggle('active', empView.shift !== '*'); });
-  document.querySelectorAll('select.fDept').forEach(x => { x.value = empView.dept; x.classList.toggle('active', empView.dept !== '*'); });
+  document.querySelectorAll('.msel').forEach(host => {
+    const key = host.dataset.key;
+    host.querySelector('.mbtn').textContent = msLabel(key);
+    host.classList.toggle('active', empView[key].length > 0);
+    host.querySelectorAll('input').forEach(cb => { cb.checked = empView[key].includes(cb.dataset.v); });
+  });
   document.querySelectorAll('select.fSort').forEach(x => { x.value = empView.sort; x.classList.toggle('active', empView.sort !== 'order'); });
 }
-document.querySelectorAll('select.fShift').forEach(x => x.onchange = () => setFilter('shift', x.value));
-document.querySelectorAll('select.fDept').forEach(x => x.onchange = () => setFilter('dept', x.value));
+// ตัวกรองกะ/แผนกแบบเลือกได้หลายรายการ (ปุ่ม + รายการติ๊กถูก)
+const MSEL = {
+  shift:{all:'ทุกกะ', opts:[['A', 'กะ A'], ['B', 'กะ B'], ['', 'ไม่ระบุกะ']]},
+  dept:{all:'ทุกแผนก', opts:[...DEPTS.map(d => [d, d]), ['', 'ไม่ระบุแผนก']]}
+};
+const msLabel = key => { const sel = empView[key], m = MSEL[key]; return sel.length ? m.opts.filter(o => sel.includes(o[0])).map(o => o[1]).join(', ') : m.all; };
+function closeMsel(){ document.querySelectorAll('.mpanel').forEach(p => { p.hidden = true; p.parentElement.querySelector('.mbtn').setAttribute('aria-expanded', 'false'); }); }
+document.querySelectorAll('.msel').forEach(host => {
+  const key = host.dataset.key, m = MSEL[key];
+  const btn = el('button', {type:'button', className:'mbtn'});
+  btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+  const panel = el('div', {className:'mpanel', hidden:true});
+  m.opts.forEach(([v, t]) => {
+    const cb = el('input', {type:'checkbox'}); cb.dataset.v = v;
+    cb.onchange = () => { const cur = empView[key].filter(x => x !== v); if(cb.checked) cur.push(v); setFilter(key, m.opts.map(o => o[0]).filter(x => cur.includes(x))); };
+    panel.append(el('label', {}, cb, el('span', {textContent:t})));
+  });
+  panel.append(el('button', {type:'button', className:'quiet mclear', textContent:`แสดง${m.all}`, onclick:() => setFilter(key, [])}));
+  btn.onclick = () => { const open = panel.hidden; closeMsel(); panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  host.append(btn, panel);
+});
+document.addEventListener('click', ev => { if(!ev.target.closest('.msel')) closeMsel(); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape') closeMsel(); });
 document.querySelectorAll('select.fSort').forEach(x => x.onchange = () => setFilter('sort', x.value));
 function empChips(host, key, label, opts){
   host.textContent = '';
   host.append(el('span', {textContent:label}));
   opts.forEach(([v, text]) => {
     const n = v === '*' ? db.employees.filter(e => e.active).length : db.employees.filter(e => e.active && (e[key] || '') === v).length;
-    host.append(el('button', {type:'button', className:empView[key] === v ? 'on' : '', textContent:`${text} (${n})`,
-      onclick:() => setFilter(key, v)}));
+    const on = v === '*' ? !empView[key].length : empView[key].includes(v);
+    host.append(el('button', {type:'button', className:on ? 'on' : '', textContent:`${text} (${n})`, 'aria-pressed':String(on),
+      onclick:() => { // กดหลายปุ่มเพื่อเลือกหลายรายการ / กดซ้ำเพื่อยกเลิก / “ทั้งหมด” ล้างตัวกรอง
+        const cur = v === '*' ? [] : on ? empView[key].filter(x => x !== v) : [...empView[key], v];
+        setFilter(key, cur);
+      }}));
   });
 }
 function renderEmps(){
@@ -2299,10 +2343,9 @@ function renderEmps(){
   if(!db.employees.length){ list.append(emptyBox('ยังไม่มีรายชื่อพนักงาน')); return; }
   const done = () => { save(); renderEmps(); };
   // ปุ่ม ↑↓ ใช้ได้เฉพาะตอนเรียงตามลำดับที่ตั้งไว้และไม่ได้กรอง
-  const canMove = empView.sort === 'order' && empView.shift === '*' && empView.dept === '*' && !empView.q;
+  const canMove = empView.sort === 'order' && !filtering() && !empView.q;
   const sorted = [...db.employees]
-    .filter(e => (empView.shift === '*' || (e.shift || '') === empView.shift)
-      && (empView.dept === '*' || (e.dept || '') === empView.dept)
+    .filter(e => passFilter(e)
       && (!empView.q || e.name.toLowerCase().includes(empView.q) || String(e.code).toLowerCase().includes(empView.q)))
     .sort((a,b) => b.active - a.active || empCompare(a, b));
   if(!sorted.length){ list.append(el('div', {className:'empty'}, el('div', {textContent:'ไม่พบรายชื่อตามที่กรอง'}))); return; }
@@ -2636,7 +2679,7 @@ function renderHeader(){
 }
 function renderAll(){
   renderHeader(); renderLegend(); syncFilterUI(); syncRangeUI();
-  $('dashFilterNote').textContent = filtering() ? 'แสดงเฉพาะ ' + [empView.shift === '*' ? '' : (empView.shift ? 'กะ ' + empView.shift : 'ไม่ระบุกะ'), empView.dept === '*' ? '' : (empView.dept || 'ไม่ระบุแผนก')].filter(Boolean).join(' · ') : '';
+  $('dashFilterNote').textContent = filtering() ? 'แสดงเฉพาะ ' + [empView.shift.length ? empView.shift.map(v => v ? 'กะ ' + v : 'ไม่ระบุกะ').join(', ') : '', empView.dept.length ? empView.dept.map(v => v || 'ไม่ระบุแผนก').join(', ') : ''].filter(Boolean).join(' · ') : '';
   if(view === 'record') renderGrid();
   else if(view === 'summary') renderSummary();
   else if(view === 'dash') renderDash();
