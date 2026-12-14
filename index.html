@@ -533,6 +533,16 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
   html.printing-dash .predGrid{display:block!important}
   html.printing-dash details>summary{list-style:none}
 }
+
+/* ===== ปุ่มเลือกวันที่: แตะตรงไหนก็เปิดปฏิทิน และแสดงวันที่แบบไทย ===== */
+.dpick{position:relative;display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(23,26,33,.03);cursor:pointer}
+.dpick:hover{border-color:var(--accent)}
+.dpick:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dpick small{font-size:14px;color:var(--muted)}
+.dpick b{font-weight:600;font-size:16px;white-space:nowrap}
+.dpick::after{content:"";width:18px;height:18px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234361ee' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='3'/%3E%3Cpath d='M3 10h18M8 2v4M16 2v4'/%3E%3C/svg%3E")}
+.dpick input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0;box-shadow:none}
+.dpick input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 </style>
 <style id="pageStyle"></style>
 </head>
@@ -574,7 +584,7 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
         <option value="year">ทั้งปี</option>
         <option value="custom">กำหนดเอง</option>
       </select>
-      <span class="rangeBox" hidden><label>ตั้งแต่<input type="date" class="rFrom" aria-label="วันที่เริ่ม"></label><label>ถึง<input type="date" class="rTo" aria-label="วันที่สิ้นสุด"></label></span>
+      <span class="rangeBox" hidden><span class="dpick"><small>ตั้งแต่</small><b class="dv dvFrom"></b><input type="date" class="rFrom" aria-label="วันที่เริ่ม"></span><span class="dpick"><small>ถึง</small><b class="dv dvTo"></b><input type="date" class="rTo" aria-label="วันที่สิ้นสุด"></span></span>
       <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
       <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
       <select class="fSort" aria-label="เรียงตาม"><option value="order">เรียง: ลำดับที่ตั้งไว้</option><option value="name">เรียง: ชื่อ ก–ฮ</option><option value="code">เรียง: รหัส</option><option value="shift">เรียง: กะ</option><option value="dept">เรียง: แผนก</option></select>
@@ -592,7 +602,7 @@ details.howto p{font-size:14px!important;line-height:1.7!important;margin:0 0 4p
         <option value="all">ทุกช่วงเวลา</option>
         <option value="custom">กำหนดเอง</option>
       </select>
-      <span class="rangeBox" hidden><label>ตั้งแต่<input type="date" class="rFrom" aria-label="วันที่เริ่ม"></label><label>ถึง<input type="date" class="rTo" aria-label="วันที่สิ้นสุด"></label></span>
+      <span class="rangeBox" hidden><span class="dpick"><small>ตั้งแต่</small><b class="dv dvFrom"></b><input type="date" class="rFrom" aria-label="วันที่เริ่ม"></span><span class="dpick"><small>ถึง</small><b class="dv dvTo"></b><input type="date" class="rTo" aria-label="วันที่สิ้นสุด"></span></span>
       <select class="fShift" aria-label="กรองกะ"><option value="*">ทุกกะ</option><option value="A">กะ A</option><option value="B">กะ B</option><option value="">ไม่ระบุกะ</option></select>
       <select class="fDept" aria-label="กรองแผนก"><option value="*">ทุกแผนก</option><option>SOP</option><option>SWP</option><option>VBA</option><option>VOP</option><option value="">ไม่ระบุแผนก</option></select>
       <span class="fNote" id="dashFilterNote"></span>
@@ -2667,6 +2677,8 @@ $('dperiod').onchange = renderAll;
 function syncRangeUI(){
   document.querySelectorAll('.rFrom').forEach(i => { if(i.value !== range.from) i.value = range.from; });
   document.querySelectorAll('.rTo').forEach(i => { if(i.value !== range.to) i.value = range.to; });
+  document.querySelectorAll('.dvFrom').forEach(b => b.textContent = fmtThai(range.from));
+  document.querySelectorAll('.dvTo').forEach(b => b.textContent = fmtThai(range.to));
   document.querySelectorAll('#v-summary .rangeBox').forEach(b => b.hidden = $('period').value !== 'custom');
   document.querySelectorAll('#v-dash .rangeBox').forEach(b => b.hidden = $('dperiod').value !== 'custom');
 }
@@ -2679,6 +2691,7 @@ function setRange(which, val){
 }
 document.querySelectorAll('.rFrom').forEach(i => i.onchange = ev => setRange('from', ev.target.value));
 document.querySelectorAll('.rTo').forEach(i => i.onchange = ev => setRange('to', ev.target.value));
+document.querySelectorAll('.rFrom, .rTo').forEach(i => i.addEventListener('click', ev => { try{ ev.target.showPicker(); }catch(_){} }));
 // หมุนจอ / ย่อขยายหน้าต่าง: วาดแดชบอร์ดใหม่ให้พอดีกับความกว้าง
 let rzTimer, lastDashW = 0;
 window.addEventListener('resize', () => {
